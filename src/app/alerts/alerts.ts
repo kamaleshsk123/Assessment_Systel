@@ -23,7 +23,7 @@ export class Alerts {
 
   // Table rows
   alerts = ACTIVE_ALERTS;
-  total = ACTIVE_ALERTS.filter((alert) => !alert.acknowledged).length;
+  total = ACTIVE_ALERTS.length;
 
   // The alert in the confirmation box. When it is null, the box is closed
   selectedAlert: any = null;
@@ -115,7 +115,6 @@ export class Alerts {
     this.selectedAlert.acknowledged = true;
     this.selectedAlert = null; // close the confirmation box
     this.alerts = [...ACTIVE_ALERTS]; // refresh the table
-    this.total = this.total - 1;
 
     this.toast.open('Alert acknowledged successfully', '', {
       duration: 3000,
