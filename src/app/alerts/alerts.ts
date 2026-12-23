@@ -25,7 +25,6 @@ export class Alerts {
   alerts = ACTIVE_ALERTS;
   total = ACTIVE_ALERTS.length;
 
-  // The alert in the confirmation box. When it is null, the box is closed
   selectedAlert: any = null;
 
   // Filters
@@ -98,23 +97,21 @@ export class Alerts {
     paginationPanelHeight: 57,
   });
 
-  // Runs when an icon in the table is clicked
   clickIcon(cell: any) {
     const icon = cell.event.target.innerText;
 
     if (icon === 'done_all' && !cell.data.acknowledged) {
-      this.selectedAlert = cell.data; // open the confirmation box
+      this.selectedAlert = cell.data;
     }
     if (icon === 'visibility') {
       this.router.navigate(['/work-orders', cell.data.workOrder]);
     }
   }
 
-  // Runs when "Yes, Acknowledge" is clicked
   acknowledge() {
     this.selectedAlert.acknowledged = true;
-    this.selectedAlert = null; // close the confirmation box
-    this.alerts = [...ACTIVE_ALERTS]; // refresh the table
+    this.selectedAlert = null;
+    this.alerts = [...ACTIVE_ALERTS];
 
     this.toast.open('Alert acknowledged successfully', '', {
       duration: 3000,

@@ -15,14 +15,14 @@ export interface ProductionRecord {
   shift: ShiftId;
   plant: PlantId;
   planned: number;
-  completed: number; // includes rejected units
+  completed: number;
   rejected: number;
 }
 
 export interface DailyOutput {
   date: string;
   planned: number;
-  actual: number; // includes rejected units
+  actual: number;
   rejected: number;
 }
 
@@ -68,8 +68,6 @@ export const SHIFTS: Shift[] = [
   { id: 'C', label: 'Shift C (10:00 PM - 06:00 AM)' },
 ];
 
-// Shift B on 22 Dec is the brief's sample data: A 500/380/12, B 300/240/5.
-// Shift C on 22 Dec has not started yet, so it has no records (empty state).
 export const PRODUCTION: ProductionRecord[] = [
   { date: '2026-12-15', shift: 'A', plant: 'A', planned: 500, completed: 438, rejected: 6 },
   { date: '2026-12-15', shift: 'A', plant: 'B', planned: 300, completed: 279, rejected: 3 },
@@ -119,8 +117,6 @@ export const PRODUCTION: ProductionRecord[] = [
   { date: '2026-12-22', shift: 'B', plant: 'B', planned: 300, completed: 240, rejected: 5 },
 ];
 
-// Daily chart values, read from the bars in the dashboard design (nearest 10 units).
-// They cover all plants together and are not calculated from PRODUCTION.
 export const DAILY_OUTPUT: DailyOutput[] = [
   { date: '2026-12-15', planned: 850, actual: 770, rejected: 30 },
   { date: '2026-12-16', planned: 850, actual: 830, rejected: 30 },

@@ -17,7 +17,6 @@ export class Header {
   menuClick = output();
 
   constructor() {
-    // Save the URL by using the signal
     this.router.events.subscribe(() => this.url.set(this.router.url));
   }
 }

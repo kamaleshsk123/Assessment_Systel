@@ -31,10 +31,9 @@ export interface WorkOrderDetails {
   supervisorNote: string;
   operations: Operation[];
   qualityChecks: QualityCheck[];
-  activities: Activity[]; // newest first
+  activities: Activity[];
 }
 
-// Only WO-102 (Chassis) has a details page.
 export const WORK_ORDER_DETAILS: WorkOrderDetails[] = [
   {
     id: 'WO-102',

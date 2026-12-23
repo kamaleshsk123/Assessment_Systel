@@ -2,8 +2,6 @@ import { Component, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
-// White card with a title, content and a "View Details" footer.
-// Optional slots: [cardNote] next to the title, [cardFooterNote] next to the link.
 @Component({
   imports: [MatIcon, RouterLink],
   selector: 'app-dashboard-card',

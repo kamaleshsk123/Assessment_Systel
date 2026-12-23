@@ -74,7 +74,6 @@ export class WorkOrder {
     },
   ];
 
-  // All columns share the width equally
   defaultColumn: ColDef = { flex: 1, minWidth: 120, resizable: false, suppressMovable: true };
 
   // Table text

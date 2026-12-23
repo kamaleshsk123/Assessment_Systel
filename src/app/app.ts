@@ -14,6 +14,5 @@ import { Sidebar } from './sidebar/sidebar';
 export class App {
   protected readonly title = signal('Angular-Project');
 
-  // Menu for tablet and mobile
   menuOpen = false;
 }

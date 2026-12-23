@@ -61,7 +61,6 @@ export class Dashboard implements AfterViewInit, OnDestroy {
   actual = 0;
   rejected = 0;
 
-  // Tablet and mobile show short text in the filters
   smallScreen = window.innerWidth < 1024;
 
   // Machine Availability card
@@ -109,7 +108,7 @@ export class Dashboard implements AfterViewInit, OnDestroy {
     }
   }
 
-  // ---------- Machine Status table ----------
+  // Machine Status table
 
   tagNames: any = {
     running: 'Running',
@@ -160,7 +159,7 @@ export class Dashboard implements AfterViewInit, OnDestroy {
     }
   }
 
-  // ---------- Daily Planned vs Actual Output chart ----------
+  // Daily Planned vs Actual Output chart
 
   @ViewChild('chartBox') chartBox!: ElementRef;
   chart!: ApexCharts;
@@ -228,7 +227,6 @@ export class Dashboard implements AfterViewInit, OnDestroy {
       onItemHover: { highlightDataSeries: false },
     },
 
-    // Mobile: show only the day number (15, 16, 17)
     responsive: [
       {
         breakpoint: 640,

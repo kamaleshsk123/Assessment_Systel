@@ -1,5 +1,5 @@
 <div class="flex h-dvh w-full overflow-hidden">
-  <!-- Sidebar: always open on desktop, opens with the menu button on tablet and mobile -->
+  <!-- Sidebar -->
   <app-sidebar
     class="fixed inset-y-0 left-0 z-40 w-[235px] shrink-0 lg:static lg:block"
     [class.hidden]="!menuOpen"
@@ -7,7 +7,6 @@
     (document:keydown.escape)="menuOpen = false"
   ></app-sidebar>
 
-  <!-- Dark background behind the open menu. Click it to close the menu -->
   <div
     *ngIf="menuOpen"
     class="fixed inset-0 z-30 bg-black/40 lg:hidden"

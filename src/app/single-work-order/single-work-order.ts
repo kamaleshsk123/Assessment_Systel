@@ -70,10 +70,8 @@ export class SingleWorkOrder {
     if (this.form.valid) {
       const { status, reason, note } = this.form.value;
 
-      // 1. Change the status
       this.order!.status = status!;
 
-      // 2. Save the reason and the note at the top of Activity History
       this.details!.activities.unshift({
         message: `Status changed to ${this.statuses[status!].label} (${reason})`,
         note: note!,
@@ -81,14 +79,13 @@ export class SingleWorkOrder {
         by: CURRENT_USER.name,
       });
 
-      // 3. Show the toast
       this.toast.open('Reason Updated Successfully', '', {
         duration: 3000,
         horizontalPosition: 'right',
         verticalPosition: 'top',
       });
     } else {
-      this.form.markAllAsTouched(); // shows "Reason is required"
+      this.form.markAllAsTouched();
     }
   }
 }
