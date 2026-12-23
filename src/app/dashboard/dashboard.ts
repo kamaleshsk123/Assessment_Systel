@@ -1,284 +1,139 @@
-import { formatDate, NgFor, NgIf } from '@angular/common';
-import {
-  afterNextRender,
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { DecimalPipe, formatDate, NgFor, NgIf } from '@angular/common';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
-  CellClickedEvent,
-  CellKeyDownEvent,
-  CellStyleModule,
-  ClientSideRowModelModule,
+  AllCommunityModule,
   ColDef,
-  FullWidthCellKeyDownEvent,
-  GetRowIdParams,
-  ICellRendererParams,
   ModuleRegistry,
   RowClassRules,
-  RowStyleModule,
   themeQuartz,
 } from 'ag-grid-community';
 import ApexCharts, { ApexOptions } from 'apexcharts';
 import {
   ACTIVE_ALERTS,
-  ActiveAlert,
   DAILY_OUTPUT,
-  DEFAULT_FILTERS,
-  Machine,
   MACHINES,
-  MachineStatus,
-  NOW,
-  PLANTS,
-  PlantId,
   PRODUCTION,
-  ProductionRecord,
   SHIFTS,
-  ShiftId,
   WORK_ORDERS,
 } from '../../apis/dashboard.mock';
 import { DashboardCard } from './dashboard-card/dashboard-card';
 
-ModuleRegistry.registerModules([CellStyleModule, ClientSideRowModelModule, RowStyleModule]);
-
-type PlantFilter = PlantId | 'all';
-
-const HOUR_IN_MS = 60 * 60 * 1000;
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 @Component({
   imports: [
-    NgFor,
-    NgIf,
     AgGridAngular,
     DashboardCard,
+    DecimalPipe,
+    FormsModule,
     MatIcon,
     MatMenu,
     MatMenuItem,
     MatMenuTrigger,
+    NgFor,
+    NgIf,
     RouterLink,
   ],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
 })
-export class Dashboard {
-  // Filters
-  protected readonly plant = signal<PlantFilter>(DEFAULT_FILTERS.plant);
-  protected readonly shift = signal<ShiftId>(DEFAULT_FILTERS.shift);
-  protected readonly date = signal(DEFAULT_FILTERS.date);
+export class Dashboard implements AfterViewInit, OnDestroy {
+  today = '2026-12-22';
+  plant = '';
+  shift = 'B';
+  date = this.today;
+  shifts = SHIFTS;
+  dates = DAILY_OUTPUT.map((day) => day.date).reverse();
+  alerts = ACTIVE_ALERTS;
+  machines = MACHINES;
+  production = PRODUCTION;
+  activeOrders = WORK_ORDERS;
+  completeOrders = WORK_ORDERS;
+  delayedOrders = WORK_ORDERS;
+  planned = 0;
+  actual = 0;
+  rejected = 0;
 
-  protected readonly today = NOW.slice(0, 10);
-  protected readonly plantOptions: { id: PlantFilter; name: string }[] = [
-    { id: 'all', name: 'All Plants' },
-    ...PLANTS,
+  // Machine Availability card
+  availability = [
+    { status: 'running', name: 'Running Machines', color: 'bg-running', count: 0 },
+    { status: 'idle', name: 'Queued', color: 'bg-idle', count: 0 },
+    { status: 'maintenance', name: 'Maintenance', color: 'bg-maintenance', count: 0 },
+    { status: 'fault', name: 'Delayed', color: 'bg-fault', count: 0 },
+    { status: 'complete', name: 'Completed', color: 'bg-primary', count: 0 },
   ];
-  protected readonly shiftOptions = SHIFTS;
-  protected readonly dateOptions = [...new Set(PRODUCTION.map((record) => record.date))]
-    .sort()
-    .reverse();
 
-  protected readonly statusStyles: Record<
-    MachineStatus,
-    { name: string; badge: string; color: string; badgeColor: string }
-  > = {
-    running: {
-      name: 'Running Machines',
-      badge: 'Running',
-      color: 'bg-running',
-      badgeColor: 'bg-running/10 text-running',
-    },
-    idle: {
-      name: 'Queued',
-      badge: 'Queued',
-      color: 'bg-idle',
-      badgeColor: 'bg-idle/10 text-idle',
-    },
-    maintenance: {
-      name: 'Maintenance',
-      badge: 'Maint.',
-      color: 'bg-maintenance',
-      badgeColor: 'bg-amber/10 text-amber',
-    },
-    fault: {
-      name: 'Delayed',
-      badge: 'Delayed',
-      color: 'bg-fault',
-      badgeColor: 'bg-fault/10 text-fault',
-    },
-    complete: {
-      name: 'Completed',
-      badge: 'Complete',
-      color: 'bg-primary',
-      badgeColor: 'bg-primary/10 text-primary',
-    },
-  };
-
-  // Live data: follows the plant filter only
-  protected readonly alarms = computed(() =>
-    this.filterByPlant(ACTIVE_ALERTS)
-      .filter((alert) => !alert.acknowledged)
-      .map((alert) => ({
-        id: alert.id,
-        label: this.alarmLabel(alert),
-        raised: this.timeAgo(alert.raisedAt),
-      })),
-  );
-
-  protected readonly machines = computed(() => this.filterByPlant(MACHINES));
-
-  protected readonly machineCounts = computed(() =>
-    (Object.keys(this.statusStyles) as MachineStatus[]).map((status) => ({
-      status,
-      count: this.machines().filter((machine) => machine.status === status).length,
-    })),
-  );
-
-  protected readonly machineHeading = computed(() => {
-    const plant = this.plant();
-    const range =
-      plant === 'all'
-        ? `${MACHINES[0].id} - ${MACHINES[MACHINES.length - 1].id}`
-        : `Plant ${plant}`;
-    return `Machine Status (${range})`;
-  });
-
-  protected readonly workOrders = computed(() => {
-    const orders = this.filterByPlant(WORK_ORDERS);
-    const active = orders.filter((order) => order.status !== 'complete');
-    return {
-      active: active.length,
-      activeIds: active.map((order) => order.id).join(', '),
-      complete: orders.length - active.length,
-    };
-  });
-
-  protected readonly overdue = computed(() => {
-    const orders = this.filterByPlant(WORK_ORDERS).filter(
-      (order) =>
-        order.status === 'delayed' ||
-        (order.status !== 'complete' && Date.parse(order.dueAt) < Date.parse(NOW)),
-    );
-    return {
-      count: orders.length,
-      faults: MACHINES.filter(
-        (machine) =>
-          machine.status === 'fault' && orders.some((order) => order.machine === machine.id),
-      )
-        .map((machine) => `${machine.id} Fault`)
-        .join(', '),
-      details: orders
-        .map((order) => `${order.id} (${order.completed}/${order.quantity} units)`)
-        .join(', '),
-    };
-  });
-
-  // Production data: follows the plant, shift and date filters
-  protected readonly output = computed(() => {
-    const records = this.filterByPlant(PRODUCTION).filter(
-      (record) => record.date === this.date() && record.shift === this.shift(),
-    );
-    const total = this.sum(records);
-    return {
-      ...total,
-      hasData: records.length > 0,
-      actualPercent: total.planned ? ((total.actual / total.planned) * 100).toFixed(1) : '0.0',
-      rejectionRate: total.actual ? ((total.rejected / total.actual) * 100).toFixed(2) : '0.00',
-      rejectedByPlant: records.map((record) => `${record.plant}:${record.rejected}`).join(' · '),
-      plants: records,
-    };
-  });
-
-  // Chart: all plants and shifts together, so it does not follow the filters
-  private getChartOptions(): ApexOptions {
-    const days = DAILY_OUTPUT;
-    return {
-      chart: {
-        type: 'bar',
-        height: 300,
-        stacked: true,
-        fontFamily: 'inherit',
-        toolbar: { show: false },
-        zoom: { enabled: false },
-      },
-      // Rejected is stacked under the good units, so both together make the actual output
-      series: [
-        { name: 'Planned', group: 'planned', data: days.map((day) => day.planned) },
-        { name: 'Rejected', group: 'actual', data: days.map((day) => day.rejected) },
-        { name: 'Actual', group: 'actual', data: days.map((day) => day.actual - day.rejected) },
-      ],
-      colors: ['#e0e0e0', 'var(--color-fault)', 'var(--color-nav-bg)'],
-      plotOptions: {
-        bar: {
-          columnWidth: '35%',
-          borderRadius: 3,
-          borderRadiusApplication: 'end',
-          borderRadiusWhenStacked: 'last',
-        },
-      },
-      fill: { opacity: 1 },
-      dataLabels: { enabled: false },
-      grid: { borderColor: 'var(--color-border)' },
-      xaxis: {
-        categories: days.map((day) =>
-          day.date === this.today ? 'Today' : formatDate(day.date, 'd MMM', 'en-US'),
-        ),
-        title: { text: 'Days', style: { fontWeight: 400 } },
-        labels: {
-          style: {
-            colors: days.map((day) => (day.date === this.today ? 'var(--color-primary)' : '#000')),
-          },
-        },
-        axisBorder: { show: false },
-        axisTicks: { show: false },
-        crosshairs: {
-          show: true,
-          width: 1,
-          position: 'back',
-          stroke: { color: '#aaaaaa', width: 1, dashArray: 3 },
-        },
-      },
-      yaxis: {
-        min: 0,
-        max: 1000,
-        tickAmount: 4,
-        title: { text: 'Units', style: { fontWeight: 400 } },
-        labels: { style: { colors: 'var(--color-muted)' } },
-      },
-      legend: {
-        clusterGroupedSeries: false,
-        customLegendItems: ['Planned', 'Actual', 'Rejected'],
-        markers: { fillColors: ['#e0e0e0', 'var(--color-nav-bg)', 'var(--color-fault)'] },
-        onItemClick: { toggleDataSeries: false },
-        onItemHover: { highlightDataSeries: false },
-      },
-      tooltip: {
-        shared: true,
-        intersect: false,
-        followCursor: true,
-        arrow: false,
-        x: {
-          formatter: (_value, options) =>
-            formatDate(days[options?.dataPointIndex ?? 0].date, 'MM/dd/yyyy', 'en-US'),
-        },
-        y: {
-          // The Actual bar excludes rejected units, so show the real total here
-          formatter: (value, options) =>
-            `${options?.seriesIndex === 2 ? days[options.dataPointIndex].actual : value} units`,
-        },
-      },
-    };
+  constructor() {
+    this.showData();
   }
 
-  // Machine status grid
-  protected readonly gridTheme = themeQuartz.withParams({
+  showData() {
+    this.alerts = ACTIVE_ALERTS.filter((alert) => alert.plant.includes(this.plant));
+    this.machines = MACHINES.filter((machine) => machine.plant.includes(this.plant));
+    const orders = WORK_ORDERS.filter((order) => order.plant.includes(this.plant));
+    // console.log('Orders:', orders);
+    this.activeOrders = orders.filter((order) => order.status !== 'complete');
+    this.completeOrders = orders.filter((order) => order.status === 'complete');
+    this.delayedOrders = orders.filter((order) => order.status === 'delayed');
+
+    for (const item of this.availability) {
+      // console.log('this.availability :', this.availability);
+      item.count = this.machines.filter((machine) => machine.status === item.status).length;
+    }
+
+    this.production = PRODUCTION.filter(
+      (item) =>
+        item.plant.includes(this.plant) && item.shift === this.shift && item.date === this.date,
+    );
+
+    this.planned = 0;
+    this.actual = 0;
+    this.rejected = 0;
+    for (const item of this.production) {
+      this.planned += item.planned;
+      this.actual += item.completed;
+      this.rejected += item.rejected;
+    }
+  }
+
+  // ---------- Machine Status table ----------
+
+  tagNames: any = {
+    running: 'Running',
+    idle: 'Queued',
+    maintenance: 'Maint.',
+    fault: 'Delayed',
+    complete: 'Complete',
+  };
+
+  columns: ColDef[] = [
+    {
+      headerName: 'Action',
+      sortable: false,
+      cellClass: 'cursor-pointer font-bold',
+      valueGetter: () => '···',
+    },
+    { field: 'id', headerName: 'Name' },
+    {
+      field: 'status',
+      headerName: 'Status',
+      minWidth: 95,
+      cellRenderer: (row: any) =>
+        `<span class="tag ${row.value}">${this.tagNames[row.value]}</span>`,
+    },
+    { field: 'plant', headerName: 'Plant' },
+  ];
+  defaultColumn: ColDef = { flex: 1, minWidth: 70, resizable: false, suppressMovable: true };
+
+  rowColor: RowClassRules = { 'bg-fault/5!': (row) => row.data.status === 'fault' };
+
+  gridTheme = themeQuartz.withParams({
     fontFamily: 'inherit',
     fontSize: 14,
     foregroundColor: '#64748b',
@@ -290,109 +145,106 @@ export class Dashboard {
     wrapperBorder: false,
     cellHorizontalPadding: 10,
   });
-  protected readonly defaultColumn: ColDef<Machine> = {
-    flex: 1,
-    minWidth: 70,
-    resizable: false,
-    suppressMovable: true,
-  };
-  protected readonly machineColumns: ColDef<Machine>[] = [
-    {
-      colId: 'action',
-      headerName: 'Action',
-      sortable: false,
-      cellRenderer: (params: ICellRendererParams<Machine>) =>
-        `<button type="button" tabindex="-1" class="cursor-pointer px-1 font-bold" aria-label="Actions for ${params.data?.id}">&middot;&middot;&middot;</button>`,
+
+  openMenu(cell: any, menu: MatMenuTrigger, place: HTMLElement) {
+    if (cell.colDef.headerName === 'Action') {
+      place.style.left = cell.event.clientX + 'px';
+      place.style.top = cell.event.clientY + 'px';
+      menu.openMenu();
+    }
+  }
+
+  // ---------- Daily Planned vs Actual Output chart ----------
+
+  @ViewChild('chartBox') chartBox!: ElementRef;
+  chart!: ApexCharts;
+
+  chartOptions: ApexOptions = {
+    chart: {
+      type: 'bar',
+      height: 300,
+      stacked: true,
+      fontFamily: 'inherit',
+      toolbar: { show: false },
+      zoom: { enabled: false },
     },
-    { field: 'id', headerName: 'Name' },
-    {
-      field: 'status',
-      headerName: 'Status',
-      flex: 1.4,
-      minWidth: 95,
-      cellRenderer: (params: ICellRendererParams<Machine, MachineStatus>) => {
-        const style = this.statusStyles[params.value!];
-        return `<span class="inline-flex h-[25px] w-[75px] items-center justify-center rounded-full text-xs font-medium ${style.badgeColor}">${style.badge}</span>`;
+
+    series: [
+      { name: 'Planned', group: 'planned', data: DAILY_OUTPUT.map((day) => day.planned) },
+      { name: 'Rejected', group: 'actual', data: DAILY_OUTPUT.map((day) => day.rejected) },
+      {
+        name: 'Actual',
+        group: 'actual',
+        data: DAILY_OUTPUT.map((day) => day.actual - day.rejected),
+      },
+    ],
+    colors: ['#e0e0e0', '#e0393e', '#083b6a'],
+    fill: { opacity: 1 },
+    dataLabels: { enabled: false },
+    plotOptions: {
+      bar: {
+        columnWidth: '35%',
+        borderRadius: 3,
+        borderRadiusApplication: 'end',
+        borderRadiusWhenStacked: 'last',
       },
     },
-    { field: 'plant', headerName: 'Plant' },
-  ];
-  protected readonly machineRowClasses: RowClassRules<Machine> = {
-    'bg-fault/5!': (params) => params.data?.status === 'fault',
+
+    xaxis: {
+      categories: DAILY_OUTPUT.map((day) =>
+        day.date === this.today ? 'Today' : formatDate(day.date, 'd MMM', 'en-US'),
+      ),
+      title: { text: 'Days', style: { fontWeight: 400 } },
+      labels: {
+        style: {
+          colors: DAILY_OUTPUT.map((day) => (day.date === this.today ? '#0088cc' : '#000000')),
+        },
+      },
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+      crosshairs: { width: 1, stroke: { color: '#aaaaaa', width: 1, dashArray: 3 } },
+    },
+
+    yaxis: {
+      min: 0,
+      max: 1000,
+      tickAmount: 4,
+      title: { text: 'Units', style: { fontWeight: 400 } },
+      labels: { style: { colors: '#64748b' } },
+    },
+    grid: { borderColor: '#e2e8f0' },
+
+    legend: {
+      clusterGroupedSeries: false,
+      customLegendItems: ['Planned', 'Actual', 'Rejected'],
+      markers: { fillColors: ['#e0e0e0', '#083b6a', '#e0393e'] },
+      onItemClick: { toggleDataSeries: false },
+      onItemHover: { highlightDataSeries: false },
+    },
+
+    tooltip: {
+      shared: true,
+      intersect: false,
+      followCursor: true,
+      arrow: false,
+      x: {
+        formatter: (value, bar: any) =>
+          formatDate(DAILY_OUTPUT[bar.dataPointIndex].date, 'MM/dd/yyyy', 'en-US'),
+      },
+      y: [
+        { formatter: (value) => `${value} units` },
+        { formatter: (value) => `${value} units` },
+        { formatter: (value, bar: any) => `${DAILY_OUTPUT[bar.dataPointIndex].actual} units` },
+      ],
+    },
   };
-  protected readonly getMachineId = (params: GetRowIdParams<Machine>) => params.data.id;
 
-  // The chart and grid need a real browser, so they are skipped during prerendering
-  protected readonly isBrowser = signal(false);
-  private readonly chartElement = viewChild.required<ElementRef<HTMLElement>>('chart');
-  private readonly menuAnchor = viewChild.required<ElementRef<HTMLElement>>('menuAnchor');
-  private readonly menuTrigger = viewChild.required(MatMenuTrigger);
-  private chart?: ApexCharts;
-
-  constructor() {
-    afterNextRender(() => {
-      this.isBrowser.set(true);
-      this.chart = new ApexCharts(this.chartElement().nativeElement, this.getChartOptions());
-      this.chart.render();
-    });
-
-    inject(DestroyRef).onDestroy(() => this.chart?.destroy());
+  ngAfterViewInit() {
+    this.chart = new ApexCharts(this.chartBox.nativeElement, this.chartOptions);
+    this.chart.render();
   }
 
-  protected openMachineMenu(
-    event:
-      CellClickedEvent<Machine> | CellKeyDownEvent<Machine> | FullWidthCellKeyDownEvent<Machine>,
-  ): void {
-    const isOtherKey = event.event instanceof KeyboardEvent && event.event.key !== 'Enter';
-    if (!('column' in event) || event.column.getColId() !== 'action' || isOtherKey) {
-      return;
-    }
-    const cell = (event.event?.target as HTMLElement).closest('.ag-cell');
-    if (!cell) {
-      return;
-    }
-    const { left, bottom } = cell.getBoundingClientRect();
-    const anchor = this.menuAnchor().nativeElement;
-    anchor.style.left = `${left}px`;
-    anchor.style.top = `${bottom}px`;
-    this.menuTrigger().openMenu();
-  }
-
-  protected selectShift(event: Event): void {
-    this.shift.set((event.target as HTMLSelectElement).value as ShiftId);
-  }
-
-  protected selectDate(event: Event): void {
-    this.date.set((event.target as HTMLSelectElement).value);
-  }
-
-  private filterByPlant<T extends { plant: PlantId }>(items: T[]): T[] {
-    const plant = this.plant();
-    return plant === 'all' ? items : items.filter((item) => item.plant === plant);
-  }
-
-  private sum(records: ProductionRecord[]) {
-    return records.reduce(
-      (total, record) => ({
-        planned: total.planned + record.planned,
-        actual: total.actual + record.completed,
-        rejected: total.rejected + record.rejected,
-      }),
-      { planned: 0, actual: 0, rejected: 0 },
-    );
-  }
-
-  private alarmLabel(alert: ActiveAlert): string {
-    return alert.severity === 'critical'
-      ? `${alert.machine} Fault`
-      : (alert.workOrder ?? alert.machine);
-  }
-
-  private timeAgo(raisedAt: string): string {
-    const hours = Math.floor((Date.parse(NOW) - Date.parse(raisedAt)) / HOUR_IN_MS);
-    if (hours < 1) {
-      return 'Less than 1 hour ago';
-    }
-    return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+  ngOnDestroy() {
+    this.chart.destroy();
   }
 }

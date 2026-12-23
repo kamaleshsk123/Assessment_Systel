@@ -47,23 +47,23 @@
   padding: 2px 0;
 }
 
-/* Work orders and alerts tables: hide the "1 to 4 of 4" text next to the page buttons */
+/* hide the "1 to 4 of 4" text from table pagination */
 app-work-order .ag-paging-row-summary-panel,
 app-alerts .ag-paging-row-summary-panel {
   display: none;
 }
 
 /* Work orders table: click a row to open it */
-app-work-order {
+/* app-work-order {
   display: block;
   height: 100%;
-}
+} */
 
 app-work-order .ag-row {
   cursor: pointer;
 }
 
-/* Work orders table: progress bar */
+/* Progress bar */
 .progress {
   display: flex;
   flex-direction: column;
@@ -103,7 +103,7 @@ app-work-order .ag-row {
   color: var(--color-primary);
 }
 
-/* Tags in the work orders and alerts tables */
+/* Tags */
 .tag {
   display: inline-block;
   width: 75px;
@@ -119,17 +119,20 @@ app-work-order .ag-row {
 
 .tag.urgent,
 .tag.critical,
+.tag.fault,
 .tag.delayed {
   background: #fcebeb;
   color: var(--color-fault);
 }
 
-.tag.high {
+.tag.high,
+.tag.maintenance {
   background: #f3eee6;
   color: var(--color-amber);
 }
 
 .tag.queued,
+.tag.idle,
 .tag.warning {
   background: #fef6e9;
   color: var(--color-idle);
@@ -140,12 +143,17 @@ app-work-order .ag-row {
   color: var(--color-running);
 }
 
-/* Alerts table: the blue border and the icons show when the mouse is on the row */
+.tag.complete {
+  background: #e6f3fa;
+  color: var(--color-primary);
+}
+
+/* Row Hover */
 app-alerts .ag-row-hover::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: 1px solid var(--color-primary);
+  /* border: 1px solid var(--color-primary); */
   pointer-events: none;
 }
 
@@ -166,3 +174,5 @@ app-alerts .ag-row-hover::after {
 .ag-row-hover .row-icons {
   visibility: visible;
 }
+
+/* Dashboard: the Complete tag is blue */

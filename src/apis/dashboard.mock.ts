@@ -8,8 +8,6 @@ export type AlertSeverity = 'critical' | 'warning' | 'info';
 export interface Shift {
   id: ShiftId;
   label: string;
-  start: string;
-  end: string;
 }
 
 export interface ProductionRecord {
@@ -30,13 +28,9 @@ export interface DailyOutput {
 
 export interface Machine {
   id: string;
-  name: string;
   plant: PlantId;
   status: MachineStatus;
-  since: string;
   operator: string | null;
-  workOrder: string | null;
-  note?: string;
 }
 
 export interface WorkOrderSummary {
@@ -49,22 +43,18 @@ export interface WorkOrderSummary {
   priority: Priority;
   status: OrderStatus;
   dueAt: string;
-  delayReason?: string;
 }
 
 export interface ActiveAlert {
-  id: string;
   title: string;
   severity: AlertSeverity;
   machine: string;
   workOrder: string | null;
   plant: PlantId;
   raisedAt: string;
+  timeAgo: string;
   acknowledged: boolean;
 }
-
-// Every "x hours ago" and overdue check is calculated from this time.
-export const NOW = '2026-12-22T19:40:00+05:30';
 
 export const CURRENT_USER = {
   name: 'Shift Supervisor',
@@ -72,22 +62,11 @@ export const CURRENT_USER = {
   shift: 'B' as ShiftId,
 };
 
-export const PLANTS: { id: PlantId; name: string }[] = [
-  { id: 'A', name: 'Plant A' },
-  { id: 'B', name: 'Plant B' },
-];
-
 export const SHIFTS: Shift[] = [
-  { id: 'A', label: 'Shift A (06:00 AM - 02:00 PM)', start: '06:00', end: '14:00' },
-  { id: 'B', label: 'Shift B (02:00 PM - 10:00 PM)', start: '14:00', end: '22:00' },
-  { id: 'C', label: 'Shift C (10:00 PM - 06:00 AM)', start: '22:00', end: '06:00' },
+  { id: 'A', label: 'Shift A (06:00 AM - 02:00 PM)' },
+  { id: 'B', label: 'Shift B (02:00 PM - 10:00 PM)' },
+  { id: 'C', label: 'Shift C (10:00 PM - 06:00 AM)' },
 ];
-
-export const DEFAULT_FILTERS = {
-  plant: 'all' as PlantId | 'all',
-  shift: 'B' as ShiftId,
-  date: '2026-12-22',
-};
 
 // Shift B on 22 Dec is the brief's sample data: A 500/380/12, B 300/240/5.
 // Shift C on 22 Dec has not started yet, so it has no records (empty state).
@@ -156,60 +135,39 @@ export const DAILY_OUTPUT: DailyOutput[] = [
 export const MACHINES: Machine[] = [
   {
     id: 'M01',
-    name: 'Frame loading station',
     plant: 'A',
     status: 'running',
-    since: '2026-12-22T14:00:00+05:30',
     operator: 'R.Karthik',
-    workOrder: 'WO-101',
   },
   {
     id: 'M02',
-    name: 'Chassis turnover station',
     plant: 'A',
     status: 'complete',
-    since: '2026-12-22T14:05:00+05:30',
     operator: 'M.Priya',
-    workOrder: null,
   },
   {
     id: 'M03',
-    name: 'Underbody fitment cell',
     plant: 'B',
     status: 'idle',
-    since: '2026-12-22T17:10:00+05:30',
     operator: 'K.Arun',
-    workOrder: 'WO-103',
-    note: 'Waiting for WO-103 to be released',
   },
   {
     id: 'M04',
-    name: 'Axle mounting press',
     plant: 'A',
     status: 'fault',
-    since: '2026-12-22T16:40:00+05:30',
     operator: 'S.Saravanan',
-    workOrder: 'WO-102',
-    note: 'Hydraulic pressure drop, maintenance called',
   },
   {
     id: 'M05',
-    name: 'Wiring harness cell',
     plant: 'B',
     status: 'maintenance',
-    since: '2026-12-22T15:30:00+05:30',
     operator: null,
-    workOrder: null,
-    note: 'Planned preventive maintenance until 08:30 PM',
   },
   {
     id: 'M06',
-    name: 'Test & pack station',
     plant: 'B',
     status: 'running',
-    since: '2026-12-22T14:00:00+05:30',
     operator: 'S.Vadivelu',
-    workOrder: null,
   },
 ];
 
@@ -235,7 +193,6 @@ export const WORK_ORDERS: WorkOrderSummary[] = [
     priority: 'urgent',
     status: 'delayed',
     dueAt: '2026-12-22T16:00:00+05:30',
-    // delayReason: 'Machine Fault (M04)',
   },
   {
     id: 'WO-103',
@@ -263,23 +220,23 @@ export const WORK_ORDERS: WorkOrderSummary[] = [
 
 export const ACTIVE_ALERTS: ActiveAlert[] = [
   {
-    id: 'AL-1002',
     title: 'Machine Fault Detected',
     severity: 'critical',
     machine: 'M04',
     workOrder: 'WO-102',
     plant: 'A',
     raisedAt: '2026-12-22T16:40:00+05:30',
+    timeAgo: '3 hours ago',
     acknowledged: false,
   },
   {
-    id: 'AL-1001',
     title: 'Issue found in operational test',
     severity: 'warning',
     machine: 'M04',
     workOrder: 'WO-102',
     plant: 'A',
     raisedAt: '2026-12-22T14:38:00+05:30',
+    timeAgo: '5 hours ago',
     acknowledged: false,
   },
 ];

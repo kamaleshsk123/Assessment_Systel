@@ -51,8 +51,9 @@ export class Alerts {
       sortable: false,
       cellRenderer: () => `
         <div class="row-icons">
-          <span class="material-symbols-outlined">done_all</span>
-          <span class="material-symbols-outlined">visibility</span>
+          <a><span class="material-symbols-outlined">done_all</span></a>
+
+          <a href="/work-orders/WO-102"><span class="material-symbols-outlined">visibility</span></a>
         </div>`,
       getQuickFilterText: (row) => (row.data.acknowledged ? 'acknowledged' : 'active'),
     },
