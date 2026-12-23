@@ -17,7 +17,41 @@
   <div class="flex h-full min-w-0 flex-1 flex-col">
     <app-header class="shrink-0" (menuClick)="menuOpen = true"></app-header>
     <main class="min-h-0 flex-1 overflow-y-auto bg-body-bg">
-      <router-outlet></router-outlet>
+      <!-- Loading -->
+      <div
+        *ngIf="loading()"
+        role="status"
+        class="pointer-events-none fixed inset-0 z-20 flex items-center justify-center lg:left-[235px]"
+      >
+        <div class="flex flex-col items-center gap-3 rounded-lg text-sm text-primary">
+          <span
+            class="size-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"
+          ></span>
+          Loading...
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div
+        *ngIf="errorUrl()"
+        role="alert"
+        class="flex flex-col items-center px-4 pt-24 text-center text-[15px] text-black"
+      >
+        <mat-icon class="size-16! text-[64px]! text-fault!">error</mat-icon>
+        <h2 class="mt-4 text-xl font-semibold">Something went wrong</h2>
+        <p class="mt-2 text-muted">This page could not be loaded. Please try again.</p>
+        <a
+          [href]="errorUrl()"
+          class="mt-6 flex h-11 items-center rounded-[4px] bg-primary px-5 text-sm font-medium text-white hover:bg-primary/90"
+        >
+          Try Again
+        </a>
+      </div>
+
+      <!-- Page -->
+      <div class="h-full" [class.hidden]="errorUrl()">
+        <router-outlet></router-outlet>
+      </div>
     </main>
     <app-footer class="shrink-0"></app-footer>
   </div>

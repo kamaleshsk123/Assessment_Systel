@@ -23,4 +23,9 @@ export const routes: Routes = [
     title: 'Alerts',
     loadComponent: () => import('./alerts/alerts').then((m) => m.Alerts),
   },
+  {
+    path: '**',
+    title: 'Page not found',
+    loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound),
+  },
 ];
