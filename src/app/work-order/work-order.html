@@ -1,1 +1,76 @@
-<p>work-order works!</p>
+<div class="flex h-full min-h-[420px] flex-col gap-4 p-4 lg:p-3 lg:pt-5 lg:pr-[30px] lg:pb-7">
+  <!-- Filters -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex gap-2 overflow-x-auto [scrollbar-width:none] lg:gap-4">
+      <div class="relative shrink-0">
+        <select
+          aria-label="Status"
+          class="h-[37px] w-[134px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          [(ngModel)]="status"
+        >
+          <option value="">All Status</option>
+          <option value="delayed">Delayed</option>
+          <option value="queued">Queued</option>
+          <option value="running">Running</option>
+          <option value="complete">Complete</option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+
+      <div class="relative shrink-0">
+        <select
+          aria-label="Priority"
+          class="h-[37px] w-[150px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          [(ngModel)]="priority"
+        >
+          <option value="">All Priorities</option>
+          <option value="urgent">Urgent</option>
+          <option value="high">High</option>
+          <option value="normal">Normal</option>
+          <option value="low">Low</option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5 max-sm:w-full">
+      <p class="shrink-0 text-[15px] text-black" aria-live="polite">
+        Total Orders: <span class="font-semibold">{{ total }}</span>
+      </p>
+      <div class="relative min-w-0 max-sm:flex-1">
+        <mat-icon
+          class="pointer-events-none absolute top-2 left-2.5 size-5! text-[20px]! text-muted!"
+        >
+          search
+        </mat-icon>
+        <input
+          type="search"
+          placeholder="Search"
+          aria-label="Search work orders"
+          class="h-[37px] w-full sm:w-[292px] rounded-[5px] bg-surface pr-3 pl-9 text-sm text-black shadow-md placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary"
+          [(ngModel)]="search"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <ag-grid-angular
+    class="min-h-0 flex-1"
+    [theme]="gridTheme"
+    [rowData]="orders"
+    [columnDefs]="columns"
+    [defaultColDef]="defaultColumn"
+    [localeText]="gridText"
+    [quickFilterText]="status + ' ' + priority + ' ' + search"
+    [pagination]="true"
+    [paginationPageSize]="10"
+    [paginationPageSizeSelector]="[10, 20, 50]"
+    (modelUpdated)="total = $event.api.getDisplayedRowCount()"
+    (rowClicked)="router.navigate(['/work-orders', $event.data.id])"
+  />
+</div>

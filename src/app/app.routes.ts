@@ -1,11 +1,31 @@
 import { Routes } from '@angular/router';
-import { Alerts } from './alerts/alerts';
-import { Dashboard } from './dashboard/dashboard';
-import { WorkOrder } from './work-order/work-order';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-  { path: 'dashboard', title: 'Dashboard', data: { icon: 'dashboard' }, component: Dashboard },
-  { path: 'work-orders', title: 'Work Orders', data: { icon: 'list_alt' }, component: WorkOrder },
-  { path: 'alerts', title: 'Alerts', data: { icon: 'notifications' }, component: Alerts },
+  {
+    path: 'dashboard',
+    title: 'Dashboard',
+    loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
+    path: 'work-orders',
+    title: 'Work Orders',
+    loadComponent: () => import('./work-order/work-order').then((m) => m.WorkOrder),
+  },
+  {
+    path: 'work-orders/:id',
+    title: 'Work Orders',
+    loadComponent: () =>
+      import('./single-work-order/single-work-order').then((m) => m.SingleWorkOrder),
+  },
+  {
+    path: 'alerts',
+    title: 'Alerts',
+    loadComponent: () => import('./alerts/alerts').then((m) => m.Alerts),
+  },
+  {
+    path: '**',
+    title: 'Page not found',
+    loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound),
+  },
 ];

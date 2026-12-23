@@ -1,59 +1,69 @@
-# AngularProject
+# Angular Project - MPM System
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+A manufacturing monitoring app. A shift supervisor can check production, follow work orders and handle machine alerts.
 
-## Development server
+This is the UI for the MPM(Manufacturing Production Monitoring) System What i designed in the Figma.
 
-To start a local development server, run:
+## Links
+
+- **Figma Edit Access:** https://www.figma.com/design/HRYLDOSRbwtFjNF82ceqab/Assignment?node-id=6-189&t=FNliXbmo7NBkpI5O-1
+- **Figma Prototype:** https://www.figma.com/proto/HRYLDOSRbwtFjNF82ceqab/Assignment?node-id=87-8102&t=RC03hPR9vrYT7thM-1&scaling=min-zoom&content-scaling=fixed&page-id=6%3A189&starting-point-node-id=87%3A8102&show-proto-sidebar=1
+
+## To run
+
+Node version: 22.22.3.
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+It runs in `http://localhost:4200`.
 
-## Code scaffolding
+## Pages
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Page              | URL                   | What you can do                                                                        |
+| ----------------- | --------------------- | -------------------------------------------------------------------------------------- |
+| Dashboard         | `/dashboard`          | Production, machines and orders                                                        |
+| Work Orders       | `/work-orders`        | Search, sortable work orders, Progress bars                                            |
+| Work Order Detail | `/work-orders/WO-102` | Operational Sequence, quality checks and Activity history. Update Status and add Notes |
+| Alerts            | `/alerts`             | Acknowledge Alerts, severity, alerts name                                              |
 
-```bash
-ng generate component component-name
+## Built with
+
+- Angular 22 and TypeScript
+- Tailwind CSS for styles
+- Angular Material for icons, menu and toast
+- AG Grid for tables
+- ApexCharts for charts
+
+## Folders
+
+```text
+src/apis   Mock Data
+src/app    Main App Folder
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Design ideas
 
-```bash
-ng generate --help
-```
+- **Important things needs first:** alarms, machine availability and output are at the top of the dashboard because as a customer first think about the which one is issued one and what is the issue is the machine is available now.
+- **Easy to understand the status report:** each status tag also has a word, such as Running, Idle or Fault.
+- **Same styles everywhere:** colors are saved in `src/styles.css` and used on every page.
+- **Confirm, then tell:** Acknowledge ask first the confirmation then only update.
 
-## Building
+### Responsive layout
 
-To build the project run:
+- **Desktop:** the sidebar is always open and the dashboard has three columns.
+- **Tablet & Mobile:** the sidebar moves into the ☰ menu and the dashboard has 2 Column in Tablet and 1 Column in Mobile.
 
-```bash
-ng build
-```
+## Mock data
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- Most of the mock datas are taken from the pdf what will you send and i get some datas like quick check and operation details from the Google.
+- Only WO-102 has a full detail page.
 
-## Running unit tests
+## Not finished
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+- I missed the SVG part.
 
-```bash
-ng test
-```
+## AI tools
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **AI Tools (Chat GPT & Claude)** I'm get some helps from Chat GPT and Claude for some bug Fixing and some code fixing in Typescript.

@@ -22,3 +22,219 @@
   --color-border: #e2e8f0;
   --color-inverse: #aaaaaa;
 }
+
+/* Chart tooltip*/
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {
+  margin-bottom: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #dddddd;
+  background: #eceff1;
+  color: #333333;
+  font-weight: 400;
+}
+
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-series-group {
+  padding: 0 10px 4px;
+}
+
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-y-group {
+  padding: 2px 0;
+}
+
+app-work-order .ag-paging-row-summary-panel,
+app-alerts .ag-paging-row-summary-panel {
+  display: none;
+}
+
+app-work-order,
+app-alerts {
+  display: block;
+  height: 100%;
+}
+
+app-work-order .ag-row {
+  cursor: pointer;
+}
+
+/* Progress bar */
+.progress {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  line-height: 18px;
+  color: var(--color-muted);
+}
+
+.progress progress {
+  width: 113px;
+  height: 5px;
+  border-radius: 5px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-border);
+  color: var(--color-running);
+}
+
+.progress progress::-webkit-progress-bar {
+  background: var(--color-border);
+}
+
+.progress progress::-webkit-progress-value {
+  background: currentColor;
+}
+
+.progress progress::-moz-progress-bar {
+  background: currentColor;
+}
+
+.progress progress.delayed {
+  color: var(--color-fault);
+}
+
+.progress progress.complete {
+  color: var(--color-primary);
+}
+
+/* Tags */
+.tag {
+  display: inline-block;
+  width: 75px;
+  border-radius: 20px;
+  background: #f0f1f3;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 25px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.tag.urgent,
+.tag.critical,
+.tag.fault,
+.tag.delayed {
+  background: #fcebeb;
+  color: var(--color-fault);
+}
+
+.tag.high,
+.tag.maintenance {
+  background: #f3eee6;
+  color: var(--color-amber);
+}
+
+.tag.queued,
+.tag.idle,
+.tag.warning {
+  background: #fef6e9;
+  color: var(--color-idle);
+}
+
+.tag.running {
+  background: #e9f6ef;
+  color: var(--color-running);
+}
+
+.tag.complete {
+  background: #e6f3fa;
+  color: var(--color-primary);
+}
+
+@media (max-width: 639px) {
+  .ag-paging-page-size {
+    display: none;
+  }
+}
+
+/* Row Hover */
+app-alerts .ag-row-hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* border: 1px solid var(--color-primary); */
+  pointer-events: none;
+}
+
+.row-icons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  color: var(--color-primary);
+  visibility: hidden;
+}
+
+.row-icons span {
+  font-size: 18px;
+}
+
+.row-icons button {
+  cursor: pointer;
+}
+
+.row-icons.acknowledged {
+  visibility: visible;
+}
+
+.row-icons.acknowledged button:first-child {
+  color: var(--color-running);
+  cursor: default;
+}
+
+.ag-row-hover .row-icons {
+  visibility: visible;
+}
+
+@media (max-width: 1023px) {
+  .row-icons {
+    visibility: visible;
+  }
+}
+
+/* toast */
+body .mat-mdc-snack-bar-container {
+  margin: 69px 30px 0 0;
+}
+
+@media (max-width: 1023px) {
+  body .mat-mdc-snack-bar-container {
+    width: auto;
+    max-width: calc(100vw - 32px);
+    margin: 69px 16px 0 auto;
+  }
+}
+
+body .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface {
+  min-width: 0;
+  padding: 0 8px 0 14px;
+  border-left: 2px solid var(--color-primary);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+}
+
+body .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface::before {
+  content: 'check';
+  width: 22px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-family: 'Material Symbols Outlined';
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+}
+
+body .mat-mdc-snack-bar-container .mat-mdc-snack-bar-label {
+  color: #08c;
+  font-size: 14px;
+  font-weight: 500;
+}

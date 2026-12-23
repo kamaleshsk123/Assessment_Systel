@@ -1,1 +1,265 @@
-<p>dashboard works!</p>
+<div class="p-4 pb-8 lg:p-3 lg:pt-5 lg:pr-[30px]" (window:resize)="checkScreen()">
+  <!-- Filters -->
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div
+      class="flex h-[37px] divide-x-2 divide-primary overflow-hidden rounded-[5px] border-2 border-primary bg-surface"
+      role="group"
+      aria-label="Plant"
+    >
+      <button
+        class="cursor-pointer px-3 text-sm sm:px-2.5"
+        [class]="plant === '' ? 'bg-primary font-semibold text-white' : 'text-black'"
+        (click)="plant = ''; showData()"
+      >
+        All<span class="max-sm:hidden">&nbsp;Plants</span>
+      </button>
+      <button
+        class="cursor-pointer px-3 text-sm sm:px-2.5"
+        [class]="plant === 'A' ? 'bg-primary font-semibold text-white' : 'text-black'"
+        (click)="plant = 'A'; showData()"
+      >
+        <span class="max-sm:hidden">Plant&nbsp;</span>A
+      </button>
+      <button
+        class="cursor-pointer px-3 text-sm sm:px-2.5"
+        [class]="plant === 'B' ? 'bg-primary font-semibold text-white' : 'text-black'"
+        (click)="plant = 'B'; showData()"
+      >
+        <span class="max-sm:hidden">Plant&nbsp;</span>B
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-2 lg:gap-4">
+      <div class="relative">
+        <select
+          aria-label="Shift"
+          class="h-[37px] w-[104px] lg:w-[268px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          [(ngModel)]="shift"
+          (ngModelChange)="showData()"
+        >
+          <option *ngFor="let item of shifts" [value]="item.id">
+            {{ smallScreen ? 'Shift ' + item.id : item.label }}
+          </option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+
+      <div class="relative">
+        <select
+          aria-label="Date"
+          class="h-[37px] w-[100px] lg:w-[205px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          [(ngModel)]="date"
+          (ngModelChange)="showData()"
+        >
+          <option *ngFor="let day of dates" [value]="day">
+            <ng-container *ngIf="smallScreen">{{
+              day === today ? 'Today' : (day | date: 'd MMM')
+            }}</ng-container>
+            <ng-container *ngIf="!smallScreen"
+              >{{ day }} {{ day === today ? '(Today)' : '' }}</ng-container
+            >
+          </option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid gap-4 xl:gap-5">
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-x-10 xl:gap-y-5">
+      <!-- Row 1 -->
+      <app-dashboard-card
+        class="md:min-h-[205px] xl:min-h-[257px]"
+        heading="Active Alarms"
+        link="/alerts"
+      >
+        <p class="mt-1 text-xl leading-7 font-semibold text-black">{{ alerts.length }}</p>
+        <ul class="mt-1.5 divide-y divide-body-bg text-xs">
+          <li *ngFor="let alert of alerts" class="flex h-7 items-center text-black">
+            {{ alert.severity === 'critical' ? alert.machine + ' Fault' : alert.workOrder }}
+            <span class="ml-auto text-muted">{{ alert.timeAgo }}</span>
+            <span class="ml-2.5 size-[7px] rounded-full bg-fault"></span>
+          </li>
+          <li *ngIf="alerts.length === 0" class="text-muted">No active alarms</li>
+        </ul>
+      </app-dashboard-card>
+
+      <app-dashboard-card
+        class="md:min-h-[205px] xl:min-h-[257px]"
+        heading="Machine Availability"
+        link="/work-orders"
+      >
+        <div class="mt-2 mb-4 flex h-3 overflow-hidden rounded-xs" aria-hidden="true">
+          <div
+            *ngFor="let item of availability"
+            [class]="item.color"
+            [style.flex-grow]="item.count"
+          ></div>
+        </div>
+        <ul class="divide-y divide-body-bg text-xs">
+          <li
+            *ngFor="let item of availability"
+            class="flex h-[26px] items-center gap-2.5 text-black"
+          >
+            <span class="size-[7px] rounded-[2px]" [class]="item.color"></span>
+            {{ item.name }}
+            <span class="ml-auto text-muted">{{ item.count }}</span>
+          </li>
+        </ul>
+      </app-dashboard-card>
+
+      <app-dashboard-card
+        class="md:min-h-[205px] xl:min-h-[257px]"
+        heading="Planned vs Actual Output"
+        link="/work-orders"
+      >
+        <ng-container *ngIf="production.length > 0; else noProduction">
+          <div class="mt-7 mb-7 grid grid-cols-2 text-center text-xs text-muted">
+            <div>
+              <p class="flex items-center justify-center gap-1 text-xl font-bold text-primary">
+                <mat-icon class="size-[18px]! text-[18px]!">target</mat-icon>
+                {{ actual }}
+              </p>
+              <p class="mt-1">Actual Units ({{ (actual / planned) * 100 | number: '1.1-1' }}%)</p>
+            </div>
+            <div>
+              <p class="flex items-center justify-center gap-1 text-xl font-bold text-amber">
+                <mat-icon class="size-[18px]! text-[18px]!">track_changes</mat-icon>
+                {{ planned }}
+              </p>
+              <p class="mt-1">Planned Target</p>
+            </div>
+          </div>
+          <ul class="divide-y divide-body-bg text-xs">
+            <li
+              *ngFor="let item of production"
+              class="flex h-7 items-center justify-between text-black"
+            >
+              Plant {{ item.plant }}
+              <span class="font-medium text-muted">
+                {{ item.completed }} / {{ item.planned }}
+              </span>
+            </li>
+          </ul>
+        </ng-container>
+      </app-dashboard-card>
+
+      <!-- Row 2 -->
+      <app-dashboard-card
+        class="min-h-[130px] md:min-h-[163px]"
+        heading="Active Work Orders"
+        link="/work-orders"
+      >
+        <span cardNote class="text-sm text-running">{{ completeOrders.length }} Complete</span>
+        <p class="m-auto flex items-center gap-1 text-xl font-bold text-primary">
+          <mat-icon class="size-[18px]! text-[18px]!">assignment</mat-icon>
+          {{ activeOrders.length }}
+        </p>
+        <span cardFooterNote class="truncate text-muted"
+          ><span *ngFor="let order of activeOrders; let last = last"
+            >{{ order.id }}{{ last ? '' : ', ' }}</span
+          ></span
+        >
+      </app-dashboard-card>
+
+      <app-dashboard-card
+        class="min-h-[130px] md:min-h-[163px]"
+        heading="Quality Rejections"
+        link="/work-orders"
+      >
+        <span cardNote class="text-sm text-muted"
+          ><span *ngFor="let item of production; let last = last"
+            >{{ item.plant }}:{{ item.rejected }}{{ last ? '' : ' · ' }}</span
+          ></span
+        >
+        <p
+          *ngIf="production.length > 0; else noProduction"
+          class="m-auto flex items-center gap-1 text-xl font-bold text-fault"
+        >
+          <mat-icon class="size-[18px]! text-[18px]!">error</mat-icon>
+          {{ rejected }}
+        </p>
+        <span cardFooterNote class="truncate text-muted">
+          <span *ngIf="production.length > 0">
+            {{ (rejected / actual) * 100 | number: '1.2-2' }}% Rejection Rate
+          </span>
+        </span>
+      </app-dashboard-card>
+
+      <app-dashboard-card
+        class="min-h-[130px] md:min-h-[163px]"
+        heading="Overdue / Delayed Orders"
+        link="/work-orders"
+      >
+        <span cardNote class="text-sm text-fault"
+          ><span *ngFor="let order of delayedOrders">{{ order.machine }} Fault</span></span
+        >
+        <p class="m-auto flex items-center gap-1 text-xl font-bold text-amber">
+          <mat-icon class="size-[18px]! text-[18px]!">schedule</mat-icon>
+          {{ delayedOrders.length }}
+        </p>
+        <span cardFooterNote class="truncate text-muted"
+          ><span *ngFor="let order of delayedOrders"
+            >{{ order.id }} ({{ order.completed }}/{{ order.quantity }} units)</span
+          ></span
+        >
+      </app-dashboard-card>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="grid gap-4 xl:grid-cols-[1.54fr_1fr] xl:gap-x-10">
+      <app-dashboard-card
+        class="min-h-[402px]"
+        heading="Daily Planned vs Actual Output"
+        link="/work-orders"
+      >
+        <p class="text-xs text-muted">Units per day, last 7 days · All plants, all shifts</p>
+        <div #chartBox class="min-h-[300px]"></div>
+      </app-dashboard-card>
+
+      <app-dashboard-card
+        class="min-h-[402px]"
+        [heading]="
+          plant === '' ? 'Machine Status (M01 - M06)' : 'Machine Status (Plant ' + plant + ')'
+        "
+        link="/work-orders"
+      >
+        <ag-grid-angular
+          class="mt-3 mb-2 block w-full"
+          domLayout="autoHeight"
+          [theme]="gridTheme"
+          [rowData]="machines"
+          [columnDefs]="columns"
+          [defaultColDef]="defaultColumn"
+          [rowClassRules]="rowColor"
+          (cellClicked)="openMenu($event, menu, menuPlace)"
+        />
+      </app-dashboard-card>
+    </div>
+  </div>
+
+  <ng-template #noProduction>
+    <p class="m-auto text-xs text-muted">No data found</p>
+  </ng-template>
+
+  <!-- Dropdown for Machine Status Action -->
+  <span #menuPlace #menu="matMenuTrigger" class="fixed" [matMenuTriggerFor]="machineMenu"></span>
+  <mat-menu #machineMenu="matMenu" class="bg-surface! border-body-bg! w-[160px]">
+    <a
+      mat-menu-item
+      routerLink="/work-orders"
+      class="hover:bg-primary/20! focus:bg-primary! focus:text-white!"
+      >View Work Orders</a
+    >
+    <a
+      mat-menu-item
+      routerLink="/alerts"
+      class="hover:bg-primary/20! focus:bg-primary! focus:text-white!"
+      >View Alerts</a
+    >
+  </mat-menu>
+</div>

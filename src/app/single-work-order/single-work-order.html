@@ -1,1 +1,197 @@
-<p>single-work-order works!</p>
+<div class="p-4 pb-8 lg:p-3 lg:pt-5 lg:pr-[30px] text-[15px] text-black">
+  <a
+    routerLink="/work-orders"
+    class="inline-flex items-center gap-1.5 text-primary hover:underline"
+  >
+    <mat-icon class="size-[18px]! text-[18px]!">arrow_back</mat-icon>
+    Back to Work Orders
+  </a>
+
+  <p
+    *ngIf="!order || !details"
+    class="mt-10 h-full flex-center justify-center text-center text-muted"
+  >
+    No details available for {{ id }}
+  </p>
+
+  <ng-container *ngIf="order && details">
+    <!-- Summary -->
+    <div class="mt-5 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
+      <div>
+        <p class="text-[17px] font-semibold text-primary">{{ order.id }}</p>
+        <div class="mt-1 flex items-center gap-2.5">
+          <h2 class="text-xl font-semibold">{{ order.product }}</h2>
+          <span
+            class="rounded-full px-2.5 py-px text-xs font-medium"
+            [class]="priorities[order.priority].style"
+          >
+            {{ priorities[order.priority].label }}
+          </span>
+          <span
+            class="rounded-full px-2.5 py-px text-xs font-medium"
+            [class]="statuses[order.status].style"
+          >
+            {{ statuses[order.status].label }}
+          </span>
+        </div>
+      </div>
+
+      <dl class="flex w-full flex-wrap justify-between gap-x-3 gap-y-3 sm:w-auto sm:gap-x-[50px]">
+        <div>
+          <dt class="text-sm">Progress</dt>
+          <dd class="mt-1 text-base font-semibold">
+            {{ order.completed }} / {{ order.quantity }} units ({{
+              (order.completed / order.quantity) * 100
+            }}%)
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm">Operator</dt>
+          <dd class="mt-1 text-base font-semibold">
+            {{ operator ?? 'Not assigned' }} · Plant {{ order.plant }}
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="mt-5 grid items-start gap-5 xl:grid-cols-[1.47fr_1fr]">
+      <div class="grid min-w-0 gap-5">
+        <!-- Operational Sequence -->
+        <section class="overflow-x-auto rounded-md bg-surface shadow-md">
+          <h3 class="px-4 pt-3.5 pb-2.5 text-[17px] font-semibold">Operational Sequence</h3>
+          <table class="w-full min-w-[560px] text-left">
+            <thead class="border-t border-border bg-body-bg">
+              <tr class="h-[57px]">
+                <th class="w-[131px] pl-[25px] font-semibold">Operation</th>
+                <th class="font-semibold">Process</th>
+                <th class="w-[163px] font-semibold">Station</th>
+                <th class="w-[126px] font-semibold">State</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let operation of details.operations"
+                class="h-[57px] border-t-2 border-border"
+                [class.bg-fault/5]="operation.state === 'halted'"
+              >
+                <td class="pl-[25px] font-semibold text-primary">{{ operation.id }}</td>
+                <td>{{ operation.process }}</td>
+                <td>{{ operation.machine }} · Plant {{ operation.plant }}</td>
+                <td>
+                  <span
+                    class="inline-flex h-[25px] w-[75px] items-center justify-center rounded-full text-xs font-medium"
+                    [class]="operationStates[operation.state].style"
+                  >
+                    {{ operationStates[operation.state].label }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Quality Checks -->
+        <section class="rounded-md bg-surface pb-3 shadow-md">
+          <h3 class="px-4 pt-3.5 pb-2.5 text-[17px] font-semibold">Quality Checks</h3>
+          <ul class="divide-y-2 divide-border border-t border-border">
+            <li
+              *ngFor="let check of details.qualityChecks"
+              class="flex min-h-[57px] items-center justify-between gap-2 py-2 pl-4 lg:pl-[25px]"
+            >
+              <div>
+                <p class="leading-5">{{ check.name }}</p>
+                <p
+                  class="text-xs"
+                  [class]="check.result === 'hold' ? 'text-fault' : 'text-inverse'"
+                >
+                  Sampled {{ check.sampled }} / {{ check.sampleSize }} units at
+                  {{ check.checkedAt | date: 'hh:mm a' : '+0530' }}
+                </p>
+              </div>
+              <div class="w-[90px] shrink-0 sm:w-[126px]">
+                <span
+                  class="inline-flex h-[25px] w-[75px] items-center justify-center rounded-full text-xs font-medium"
+                  [class]="qualityResults[check.result].style"
+                >
+                  {{ qualityResults[check.result].label }}
+                </span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="grid min-w-0 gap-5">
+        <!-- Update form -->
+        <form
+          class="rounded-md bg-surface px-4 pt-3.5 pb-4 shadow-md"
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+        >
+          <h3 class="text-[17px] font-semibold">Update Status & Delay Reason</h3>
+
+          <label for="status" class="mt-2 block font-medium">Order Status</label>
+          <div class="relative mt-1">
+            <select
+              id="status"
+              formControlName="status"
+              class="h-[46px] w-full cursor-pointer appearance-none rounded-[5px] border border-border bg-surface pr-10 pl-2.5 text-sm font-medium text-muted focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <option *ngFor="let option of statusOptions" [value]="option">
+                {{ statuses[option].label }}
+              </option>
+            </select>
+            <mat-icon class="pointer-events-none absolute top-[11px] right-2.5 text-muted!">
+              keyboard_arrow_down
+            </mat-icon>
+          </div>
+
+          <label for="reason" class="mt-4 block font-medium">Reason</label>
+          <input
+            id="reason"
+            type="text"
+            placeholder="Enter the Reason"
+            formControlName="reason"
+            class="mt-1 h-[46px] w-full rounded-[5px] border border-border bg-surface px-2.5 text-sm font-medium text-muted focus-visible:outline-2 focus-visible:outline-primary"
+          />
+          <p
+            *ngIf="form.controls.reason.touched && form.controls.reason.invalid"
+            class="text-xs text-fault"
+          >
+            Reason is required
+          </p>
+
+          <label for="note" class="mt-4 block font-medium">Supervisor Note</label>
+          <textarea
+            id="note"
+            placeholder="Add Note"
+            formControlName="note"
+            class="mt-1 block h-[115px] w-full resize-none rounded-[5px] border border-border bg-surface p-2.5 text-sm font-medium text-muted focus-visible:outline-2 focus-visible:outline-primary"
+          ></textarea>
+
+          <button
+            type="submit"
+            class="mt-4 h-[41px] w-full cursor-pointer rounded-[3px] bg-primary text-[17px] font-medium text-surface hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Update Status & Reason
+          </button>
+        </form>
+
+        <!-- Activity History -->
+        <section class="rounded-md bg-surface px-4 pt-3.5 shadow-md">
+          <h3 class="text-[17px] font-semibold">Activity History</h3>
+          <ul class="divide-y divide-border text-sm">
+            <li *ngFor="let activity of details.activities" class="py-4 first:pt-2.5">
+              <p>{{ activity.message }}</p>
+              <p *ngIf="activity.note" class="mt-1 text-muted">Note: {{ activity.note }}</p>
+              <p class="mt-1.5 flex items-center gap-1.5 text-xs text-inverse">
+                <mat-icon class="size-3.5! text-[14px]!">sensors</mat-icon>
+                {{ activity.at | date: 'hh:mm a' : '+0530' }} | {{ activity.by }}
+              </p>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </ng-container>
+</div>
