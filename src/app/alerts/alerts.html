@@ -1,10 +1,13 @@
-<div class="p-4 lg:p-3 lg:pt-5 lg:pr-[30px] lg:pb-7 text-[15px] text-black">
+<div
+  class="flex h-full min-h-[420px] flex-col gap-4 p-4 lg:p-3 lg:pt-5 lg:pr-[30px] lg:pb-7 text-[15px] text-black"
+>
   <!-- Total and filters -->
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
     <p>Total Active Alerts: {{ total }}</p>
 
-    <div class="flex flex-wrap gap-2 lg:gap-4">
-      <div class="relative">
+    <!-- Mobile: the dropdowns stay in one line and scroll sideways -->
+    <div class="flex gap-2 overflow-x-auto [scrollbar-width:none] lg:gap-4">
+      <div class="relative shrink-0">
         <select
           aria-label="Severity"
           [(ngModel)]="severity"
@@ -20,7 +23,7 @@
         </mat-icon>
       </div>
 
-      <div class="relative">
+      <div class="relative shrink-0">
         <select
           aria-label="Status"
           [(ngModel)]="status"
@@ -35,7 +38,7 @@
         </mat-icon>
       </div>
 
-      <div class="relative">
+      <div class="relative shrink-0">
         <select
           aria-label="Plant"
           [(ngModel)]="plant"
@@ -54,7 +57,7 @@
 
   <!-- Table: shows the rows that match the severity, the status and the plant -->
   <ag-grid-angular
-    class="block h-[420px] lg:h-[729px]"
+    class="min-h-0 flex-1"
     [theme]="gridTheme"
     [rowData]="alerts"
     [columnDefs]="columns"

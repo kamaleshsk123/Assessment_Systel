@@ -1,8 +1,9 @@
 <div class="flex h-full min-h-[420px] flex-col gap-4 p-4 lg:p-3 lg:pt-5 lg:pr-[30px] lg:pb-7">
   <!-- Filters -->
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <div class="flex flex-wrap gap-2 lg:gap-4">
-      <div class="relative">
+    <!-- Mobile: the dropdowns stay in one line and scroll sideways -->
+    <div class="flex gap-2 overflow-x-auto [scrollbar-width:none] lg:gap-4">
+      <div class="relative shrink-0">
         <select
           aria-label="Status"
           class="h-[37px] w-[134px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
@@ -19,7 +20,7 @@
         </mat-icon>
       </div>
 
-      <div class="relative">
+      <div class="relative shrink-0">
         <select
           aria-label="Priority"
           class="h-[37px] w-[150px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
@@ -37,11 +38,11 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5 max-sm:w-full">
-      <p class="text-[15px] text-black" aria-live="polite">
+    <div class="flex items-center gap-2.5 max-sm:w-full">
+      <p class="shrink-0 text-[15px] text-black" aria-live="polite">
         Total Orders: <span class="font-semibold">{{ total }}</span>
       </p>
-      <div class="relative max-sm:w-full">
+      <div class="relative min-w-0 max-sm:flex-1">
         <mat-icon
           class="pointer-events-none absolute top-2 left-2.5 size-5! text-[20px]! text-muted!"
         >

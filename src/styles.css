@@ -53,12 +53,14 @@ app-alerts .ag-paging-row-summary-panel {
   display: none;
 }
 
-/* Work orders table: click a row to open it */
-/* app-work-order {
+/* Work orders and alerts pages: use the full height */
+app-work-order,
+app-alerts {
   display: block;
   height: 100%;
-} */
+}
 
+/* Work orders table: click a row to open it */
 app-work-order .ag-row {
   cursor: pointer;
 }
