@@ -1,3 +1,24 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* Design tokens from the Figma Variables */
+
+@theme static {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #0088cc;
+  --color-text-primary: #0088cc;
+  --color-muted: #64748b;
+  --color-surface: #ffffff;
+  --color-nav-bg: #083b6a;
+  --color-fault: #e0393e;
+  --color-body-bg: #f5f7fa;
+  --color-warning: #f0a422;
+  --color-running: #22a05a;
+  --color-idle: #f0a422;
+  --color-maintenance: #64748b;
+  --color-amber: #8a5100;
+  --color-border: #e2e8f0;
+  --color-inverse: #aaaaaa;
+}
