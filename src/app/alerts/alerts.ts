@@ -29,7 +29,13 @@ export class Alerts {
 
   // Table columns
   columns: ColDef[] = [
-    { field: 'workOrder', headerName: 'Order', cellClass: 'text-primary! font-semibold' },
+    {
+      field: 'workOrder',
+      headerName: 'Order',
+      cellClass: 'text-primary! font-semibold',
+      pinned: 'left',
+      width: 110,
+    },
     { field: 'machine', headerName: 'Machine' },
     { field: 'title', headerName: 'Name', minWidth: 260 },
     {
@@ -90,7 +96,11 @@ export class Alerts {
   // Show the toast when the tick icon is clicked
   showToast(cell: any) {
     if (cell.event.target.innerText === 'done_all') {
-      this.toast.open('Alert acknowledged successfully');
+      this.toast.open('Alert acknowledged successfully', '', {
+        duration: 3000,
+        horizontalPosition: 'right',
+        verticalPosition: 'top',
+      });
     }
   }
 }

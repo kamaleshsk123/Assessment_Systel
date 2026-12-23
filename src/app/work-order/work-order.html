@@ -1,7 +1,7 @@
-<div class="flex h-full min-h-[420px] flex-col gap-4 p-3 pt-5 pr-[30px] pb-7">
+<div class="flex h-full min-h-[420px] flex-col gap-4 p-4 lg:p-3 lg:pt-5 lg:pr-[30px] lg:pb-7">
   <!-- Filters -->
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <div class="flex flex-wrap gap-4">
+    <div class="flex flex-wrap gap-2 lg:gap-4">
       <div class="relative">
         <select
           aria-label="Status"
@@ -37,11 +37,11 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2.5 max-sm:w-full">
       <p class="text-[15px] text-black" aria-live="polite">
         Total Orders: <span class="font-semibold">{{ total }}</span>
       </p>
-      <div class="relative">
+      <div class="relative max-sm:w-full">
         <mat-icon
           class="pointer-events-none absolute top-2 left-2.5 size-5! text-[20px]! text-muted!"
         >
@@ -51,7 +51,7 @@
           type="search"
           placeholder="Search"
           aria-label="Search work orders"
-          class="h-[37px] w-[292px] rounded-[5px] bg-surface pr-3 pl-9 text-sm text-black shadow-md placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary"
+          class="h-[37px] w-full sm:w-[292px] rounded-[5px] bg-surface pr-3 pl-9 text-sm text-black shadow-md placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary"
           [(ngModel)]="search"
         />
       </div>

@@ -1,10 +1,22 @@
-<div class="flex h-screen w-full overflow-hidden">
-  <!-- Sidebar -->
-  <app-sidebar class="h-full w-[235px] shrink-0"></app-sidebar>
+<div class="flex h-dvh w-full overflow-hidden">
+  <!-- Sidebar: always open on desktop, opens with the menu button on tablet and mobile -->
+  <app-sidebar
+    class="fixed inset-y-0 left-0 z-40 w-[235px] shrink-0 lg:static lg:block"
+    [class.hidden]="!menuOpen"
+    (click)="menuOpen = false"
+    (document:keydown.escape)="menuOpen = false"
+  ></app-sidebar>
+
+  <!-- Dark background behind the open menu. Click it to close the menu -->
+  <div
+    *ngIf="menuOpen"
+    class="fixed inset-0 z-30 bg-black/40 lg:hidden"
+    (click)="menuOpen = false"
+  ></div>
 
   <!-- Content Area -->
   <div class="flex h-full min-w-0 flex-1 flex-col">
-    <app-header class="shrink-0"></app-header>
+    <app-header class="shrink-0" (menuClick)="menuOpen = true"></app-header>
     <main class="min-h-0 flex-1 overflow-y-auto bg-body-bg">
       <router-outlet></router-outlet>
     </main>

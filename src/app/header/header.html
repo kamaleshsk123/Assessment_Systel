@@ -1,18 +1,30 @@
 <header
   class="flex h-[57px] items-center justify-between gap-4 border-b border-inverse/60 bg-surface px-3"
 >
-  <!-- Page name -->
-  <div *ngIf="url().includes('dashboard')" class="flex items-center gap-1.5">
-    <mat-icon class="size-5! text-[20px]! text-primary!">dashboard</mat-icon>
-    <h1 class="text-lg font-semibold text-black">Dashboard</h1>
-  </div>
-  <div *ngIf="url().includes('work-orders')" class="flex items-center gap-1.5">
-    <mat-icon class="size-5! text-[20px]! text-primary!">list_alt</mat-icon>
-    <h1 class="text-lg font-semibold text-black">Work Orders</h1>
-  </div>
-  <div *ngIf="url().includes('alerts')" class="flex items-center gap-1.5">
-    <mat-icon class="size-5! text-[20px]! text-primary!">notifications</mat-icon>
-    <h1 class="text-lg font-semibold text-black">Alerts</h1>
+  <div class="flex items-center">
+    <!-- Menu button for tablet and mobile -->
+    <button
+      type="button"
+      aria-label="Open menu"
+      class="-ml-2 flex size-11 cursor-pointer items-center justify-center text-primary lg:hidden"
+      (click)="menuClick.emit()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <!-- Page name -->
+    <div *ngIf="url().includes('dashboard')" class="flex items-center gap-1.5">
+      <mat-icon class="size-5! text-[20px]! text-primary! max-lg:hidden!">dashboard</mat-icon>
+      <h1 class="text-lg font-semibold text-black">Dashboard</h1>
+    </div>
+    <div *ngIf="url().includes('work-orders')" class="flex items-center gap-1.5">
+      <mat-icon class="size-5! text-[20px]! text-primary! max-lg:hidden!">list_alt</mat-icon>
+      <h1 class="text-lg font-semibold text-black">Work Orders</h1>
+    </div>
+    <div *ngIf="url().includes('alerts')" class="flex items-center gap-1.5">
+      <mat-icon class="size-5! text-[20px]! text-primary! max-lg:hidden!">notifications</mat-icon>
+      <h1 class="text-lg font-semibold text-black">Alerts</h1>
+    </div>
   </div>
 
   <div class="flex shrink-0 items-center gap-4">
@@ -34,7 +46,7 @@
       >
         {{ user.initials }}
       </span>
-      <div>
+      <div class="max-sm:hidden">
         <p class="text-[15px] leading-[18px] font-medium text-black">{{ user.name }}</p>
         <p class="text-xs leading-4 text-muted">Shift {{ user.shift }}</p>
       </div>

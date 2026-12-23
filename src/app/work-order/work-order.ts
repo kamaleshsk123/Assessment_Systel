@@ -29,7 +29,13 @@ export class WorkOrder {
 
   // Table columns
   columns: ColDef[] = [
-    { field: 'id', headerName: 'Order', cellClass: 'text-primary! font-semibold' },
+    {
+      field: 'id',
+      headerName: 'Order',
+      cellClass: 'text-primary! font-semibold',
+      pinned: 'left',
+      width: 110,
+    },
     { field: 'product', headerName: 'Product', minWidth: 150 },
     {
       field: 'completed',

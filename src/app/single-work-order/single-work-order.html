@@ -1,4 +1,4 @@
-<div class="p-3 pt-5 pr-[30px] pb-8 text-[15px] text-black">
+<div class="p-4 pb-8 lg:p-3 lg:pt-5 lg:pr-[30px] text-[15px] text-black">
   <a
     routerLink="/work-orders"
     class="inline-flex items-center gap-1.5 text-primary hover:underline"
@@ -96,7 +96,7 @@
           <ul class="divide-y-2 divide-border border-t border-border">
             <li
               *ngFor="let check of details.qualityChecks"
-              class="flex h-[57px] items-center justify-between pl-[25px]"
+              class="flex min-h-[57px] items-center justify-between gap-2 py-2 pl-4 lg:pl-[25px]"
             >
               <div>
                 <p class="leading-5">{{ check.name }}</p>
@@ -108,7 +108,7 @@
                   {{ check.checkedAt | date: 'hh:mm a' : '+0530' }}
                 </p>
               </div>
-              <div class="w-[126px] shrink-0">
+              <div class="w-[90px] shrink-0 sm:w-[126px]">
                 <span
                   class="inline-flex h-[25px] w-[75px] items-center justify-center rounded-full text-xs font-medium"
                   [class]="qualityResults[check.result].style"

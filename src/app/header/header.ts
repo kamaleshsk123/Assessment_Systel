@@ -1,5 +1,5 @@
 import { NgIf } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { CURRENT_USER } from '../../apis/dashboard.mock';
@@ -14,6 +14,7 @@ export class Header {
   router = inject(Router);
   user = CURRENT_USER;
   url = signal('');
+  menuClick = output();
 
   constructor() {
     // Save the URL by using the signal

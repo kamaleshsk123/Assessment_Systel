@@ -82,7 +82,11 @@ export class SingleWorkOrder {
       });
 
       // 3. Show the toast
-      this.toast.open('Reason Updated Successfully');
+      this.toast.open('Reason Updated Successfully', '', {
+        duration: 3000,
+        horizontalPosition: 'right',
+        verticalPosition: 'top',
+      });
     } else {
       this.form.markAllAsTouched(); // shows "Reason is required"
     }

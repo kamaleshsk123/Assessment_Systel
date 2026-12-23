@@ -1,4 +1,4 @@
-import { DecimalPipe, formatDate, NgFor, NgIf } from '@angular/common';
+import { DatePipe, DecimalPipe, formatDate, NgFor, NgIf } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
@@ -29,6 +29,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   imports: [
     AgGridAngular,
     DashboardCard,
+    DatePipe,
     DecimalPipe,
     FormsModule,
     MatIcon,
@@ -60,6 +61,9 @@ export class Dashboard implements AfterViewInit, OnDestroy {
   actual = 0;
   rejected = 0;
 
+  // Tablet and mobile show short text in the filters
+  smallScreen = window.innerWidth < 1024;
+
   // Machine Availability card
   availability = [
     { status: 'running', name: 'Running Machines', color: 'bg-running', count: 0 },
@@ -70,6 +74,10 @@ export class Dashboard implements AfterViewInit, OnDestroy {
 
   constructor() {
     this.showData();
+  }
+
+  checkScreen() {
+    this.smallScreen = window.innerWidth < 1024;
   }
 
   showData() {
@@ -219,6 +227,17 @@ export class Dashboard implements AfterViewInit, OnDestroy {
       onItemClick: { toggleDataSeries: false },
       onItemHover: { highlightDataSeries: false },
     },
+
+    // Mobile: show only the day number (15, 16, 17)
+    responsive: [
+      {
+        breakpoint: 640,
+        options: {
+          plotOptions: { bar: { columnWidth: '55%' } },
+          xaxis: { labels: { rotate: 0, formatter: (day: string) => String(day).split(' ')[0] } },
+        },
+      },
+    ],
 
     tooltip: {
       shared: true,

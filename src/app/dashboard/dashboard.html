@@ -1,43 +1,45 @@
-<div class="p-3 pt-5 pr-[30px] pb-8">
+<div class="p-4 pb-8 lg:p-3 lg:pt-5 lg:pr-[30px]" (window:resize)="checkScreen()">
   <!-- Filters -->
-  <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <div
       class="flex h-[37px] divide-x-2 divide-primary overflow-hidden rounded-[5px] border-2 border-primary bg-surface"
       role="group"
       aria-label="Plant"
     >
       <button
-        class="cursor-pointer px-2.5 text-sm"
+        class="cursor-pointer px-3 text-sm sm:px-2.5"
         [class]="plant === '' ? 'bg-primary font-semibold text-white' : 'text-black'"
         (click)="plant = ''; showData()"
       >
-        All Plants
+        All<span class="max-sm:hidden">&nbsp;Plants</span>
       </button>
       <button
-        class="cursor-pointer px-2.5 text-sm"
+        class="cursor-pointer px-3 text-sm sm:px-2.5"
         [class]="plant === 'A' ? 'bg-primary font-semibold text-white' : 'text-black'"
         (click)="plant = 'A'; showData()"
       >
-        Plant A
+        <span class="max-sm:hidden">Plant&nbsp;</span>A
       </button>
       <button
-        class="cursor-pointer px-2.5 text-sm"
+        class="cursor-pointer px-3 text-sm sm:px-2.5"
         [class]="plant === 'B' ? 'bg-primary font-semibold text-white' : 'text-black'"
         (click)="plant = 'B'; showData()"
       >
-        Plant B
+        <span class="max-sm:hidden">Plant&nbsp;</span>B
       </button>
     </div>
 
-    <div class="flex flex-wrap gap-4">
+    <div class="flex flex-wrap gap-2 lg:gap-4">
       <div class="relative">
         <select
           aria-label="Shift"
-          class="h-[37px] w-[268px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          class="h-[37px] w-[104px] lg:w-[268px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
           [(ngModel)]="shift"
           (ngModelChange)="showData()"
         >
-          <option *ngFor="let item of shifts" [value]="item.id">{{ item.label }}</option>
+          <option *ngFor="let item of shifts" [value]="item.id">
+            {{ smallScreen ? 'Shift ' + item.id : item.label }}
+          </option>
         </select>
         <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
           keyboard_arrow_down
@@ -47,12 +49,17 @@
       <div class="relative">
         <select
           aria-label="Date"
-          class="h-[37px] w-[205px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          class="h-[37px] w-[100px] lg:w-[205px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
           [(ngModel)]="date"
           (ngModelChange)="showData()"
         >
           <option *ngFor="let day of dates" [value]="day">
-            {{ day }} {{ day === today ? '(Today)' : '' }}
+            <ng-container *ngIf="smallScreen">{{
+              day === today ? 'Today' : (day | date: 'd MMM')
+            }}</ng-container>
+            <ng-container *ngIf="!smallScreen"
+              >{{ day }} {{ day === today ? '(Today)' : '' }}</ng-container
+            >
           </option>
         </select>
         <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
@@ -62,10 +69,15 @@
     </div>
   </div>
 
-  <div class="grid gap-5">
-    <!-- Row 1 -->
-    <div class="grid gap-x-10 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-      <app-dashboard-card class="min-h-[257px]" heading="Active Alarms" link="/alerts">
+  <div class="grid gap-4 xl:gap-5">
+    <!-- Six cards: 1 column on mobile, 2 on tablet, 3 on desktop -->
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-x-10 xl:gap-y-5">
+      <!-- Row 1 -->
+      <app-dashboard-card
+        class="md:min-h-[205px] xl:min-h-[257px]"
+        heading="Active Alarms"
+        link="/alerts"
+      >
         <p class="mt-1 text-xl leading-7 font-semibold text-black">{{ alerts.length }}</p>
         <ul class="mt-1.5 divide-y divide-body-bg text-xs">
           <li *ngFor="let alert of alerts" class="flex h-7 items-center text-black">
@@ -77,7 +89,11 @@
         </ul>
       </app-dashboard-card>
 
-      <app-dashboard-card class="min-h-[257px]" heading="Machine Availability" link="/work-orders">
+      <app-dashboard-card
+        class="md:min-h-[205px] xl:min-h-[257px]"
+        heading="Machine Availability"
+        link="/work-orders"
+      >
         <div class="mt-2 mb-4 flex h-3 overflow-hidden rounded-xs" aria-hidden="true">
           <div
             *ngFor="let item of availability"
@@ -98,7 +114,7 @@
       </app-dashboard-card>
 
       <app-dashboard-card
-        class="min-h-[257px]"
+        class="md:min-h-[205px] xl:min-h-[257px]"
         heading="Planned vs Actual Output"
         link="/work-orders"
       >
@@ -132,11 +148,13 @@
           </ul>
         </ng-container>
       </app-dashboard-card>
-    </div>
 
-    <!-- Row 2 -->
-    <div class="grid gap-x-10 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-      <app-dashboard-card class="min-h-[163px]" heading="Active Work Orders" link="/work-orders">
+      <!-- Row 2 -->
+      <app-dashboard-card
+        class="min-h-[130px] md:min-h-[163px]"
+        heading="Active Work Orders"
+        link="/work-orders"
+      >
         <span cardNote class="text-sm text-running">{{ completeOrders.length }} Complete</span>
         <p class="m-auto flex items-center gap-1 text-xl font-bold text-primary">
           <mat-icon class="size-[18px]! text-[18px]!">assignment</mat-icon>
@@ -149,7 +167,11 @@
         >
       </app-dashboard-card>
 
-      <app-dashboard-card class="min-h-[163px]" heading="Quality Rejections" link="/work-orders">
+      <app-dashboard-card
+        class="min-h-[130px] md:min-h-[163px]"
+        heading="Quality Rejections"
+        link="/work-orders"
+      >
         <span cardNote class="text-sm text-muted"
           ><span *ngFor="let item of production; let last = last"
             >{{ item.plant }}:{{ item.rejected }}{{ last ? '' : ' · ' }}</span
@@ -170,7 +192,7 @@
       </app-dashboard-card>
 
       <app-dashboard-card
-        class="min-h-[163px]"
+        class="min-h-[130px] md:min-h-[163px]"
         heading="Overdue / Delayed Orders"
         link="/work-orders"
       >
@@ -190,7 +212,7 @@
     </div>
 
     <!-- Row 3 -->
-    <div class="grid gap-x-10 gap-y-5 xl:grid-cols-[1.54fr_1fr]">
+    <div class="grid gap-4 xl:grid-cols-[1.54fr_1fr] xl:gap-x-10">
       <app-dashboard-card
         class="min-h-[402px]"
         heading="Daily Planned vs Actual Output"

@@ -1,9 +1,9 @@
-<div class="p-3 pt-5 pr-[30px] pb-7 text-[15px] text-black">
+<div class="p-4 lg:p-3 lg:pt-5 lg:pr-[30px] lg:pb-7 text-[15px] text-black">
   <!-- Total and filters -->
-  <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
     <p>Total Active Alerts: {{ total }}</p>
 
-    <div class="flex flex-wrap gap-4">
+    <div class="flex flex-wrap gap-2 lg:gap-4">
       <div class="relative">
         <select
           aria-label="Severity"
@@ -54,7 +54,7 @@
 
   <!-- Table: shows the rows that match the severity, the status and the plant -->
   <ag-grid-angular
-    class="block h-[729px]"
+    class="block h-[420px] lg:h-[729px]"
     [theme]="gridTheme"
     [rowData]="alerts"
     [columnDefs]="columns"
