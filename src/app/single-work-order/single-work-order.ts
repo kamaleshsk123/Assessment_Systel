@@ -4,7 +4,13 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { MACHINES, OrderStatus, Priority, WORK_ORDERS } from '../../apis/dashboard.mock';
+import {
+  CURRENT_USER,
+  MACHINES,
+  OrderStatus,
+  Priority,
+  WORK_ORDERS,
+} from '../../apis/dashboard.mock';
 import {
   OperationState,
   QualityResult,
@@ -55,13 +61,27 @@ export class SingleWorkOrder {
   protected readonly statusOptions = Object.keys(this.statuses) as OrderStatus[];
 
   protected readonly form = new FormGroup({
-    status: new FormControl('delayed'),
+    status: new FormControl(this.order?.status),
     reason: new FormControl('', Validators.required),
     note: new FormControl(''),
   });
 
   submit() {
     if (this.form.valid) {
+      const { status, reason, note } = this.form.value;
+
+      // 1. Change the status
+      this.order!.status = status!;
+
+      // 2. Save the reason and the note at the top of Activity History
+      this.details!.activities.unshift({
+        message: `Status changed to ${this.statuses[status!].label} (${reason})`,
+        note: note!,
+        at: new Date().toISOString(),
+        by: CURRENT_USER.name,
+      });
+
+      // 3. Show the toast
       this.toast.open('Reason Updated Successfully');
     } else {
       this.form.markAllAsTouched(); // shows "Reason is required"

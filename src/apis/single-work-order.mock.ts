@@ -21,6 +21,7 @@ export interface QualityCheck {
 
 export interface Activity {
   message: string;
+  note?: string;
   at: string;
   by: string;
 }

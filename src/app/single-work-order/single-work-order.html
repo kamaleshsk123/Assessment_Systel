@@ -183,6 +183,7 @@
           <ul class="divide-y divide-border text-sm">
             <li *ngFor="let activity of details.activities" class="py-4 first:pt-2.5">
               <p>{{ activity.message }}</p>
+              <p *ngIf="activity.note" class="mt-1 text-muted">Note: {{ activity.note }}</p>
               <p class="mt-1.5 flex items-center gap-1.5 text-xs text-inverse">
                 <mat-icon class="size-3.5! text-[14px]!">sensors</mat-icon>
                 {{ activity.at | date: 'hh:mm a' : '+0530' }} | {{ activity.by }}
