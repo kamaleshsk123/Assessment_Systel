@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { formatDate, NgFor, NgIf } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -55,6 +55,8 @@ const HOUR_IN_MS = 60 * 60 * 1000;
 
 @Component({
   imports: [
+    NgFor,
+    NgIf,
     AgGridAngular,
     DashboardCard,
     MatIcon,
@@ -94,8 +96,8 @@ export class Dashboard {
       badgeColor: 'bg-running/10 text-running',
     },
     idle: {
-      name: 'Idle / Standby',
-      badge: 'Idle',
+      name: 'Queued',
+      badge: 'Queued',
       color: 'bg-idle',
       badgeColor: 'bg-idle/10 text-idle',
     },
@@ -106,10 +108,16 @@ export class Dashboard {
       badgeColor: 'bg-amber/10 text-amber',
     },
     fault: {
-      name: 'Faulted',
-      badge: 'Fault',
+      name: 'Delayed',
+      badge: 'Delayed',
       color: 'bg-fault',
       badgeColor: 'bg-fault/10 text-fault',
+    },
+    complete: {
+      name: 'Completed',
+      badge: 'Complete',
+      color: 'bg-primary',
+      badgeColor: 'bg-primary/10 text-primary',
     },
   };
 

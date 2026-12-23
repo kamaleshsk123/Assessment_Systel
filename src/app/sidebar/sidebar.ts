@@ -10,11 +10,5 @@ import { ACTIVE_ALERTS } from '../../apis/dashboard.mock';
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
-  protected readonly navItems = [
-    { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
-    { label: 'Work Orders', path: '/work-orders', icon: 'list_alt' },
-    { label: 'Alerts', path: '/alerts', icon: 'notifications' },
-  ];
-
-  protected readonly alertCount = ACTIVE_ALERTS.filter((alert) => !alert.acknowledged).length;
+  alerts = ACTIVE_ALERTS;
 }

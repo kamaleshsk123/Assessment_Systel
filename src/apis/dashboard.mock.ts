@@ -1,6 +1,6 @@
 export type PlantId = 'A' | 'B';
 export type ShiftId = 'A' | 'B' | 'C';
-export type MachineStatus = 'running' | 'idle' | 'maintenance' | 'fault';
+export type MachineStatus = 'running' | 'idle' | 'maintenance' | 'fault' | 'complete';
 export type OrderStatus = 'running' | 'delayed' | 'queued' | 'complete';
 export type Priority = 'urgent' | 'high' | 'normal' | 'low';
 export type AlertSeverity = 'critical' | 'warning' | 'info';
@@ -167,7 +167,7 @@ export const MACHINES: Machine[] = [
     id: 'M02',
     name: 'Chassis turnover station',
     plant: 'A',
-    status: 'running',
+    status: 'complete',
     since: '2026-12-22T14:05:00+05:30',
     operator: 'M.Priya',
     workOrder: null,
@@ -235,7 +235,7 @@ export const WORK_ORDERS: WorkOrderSummary[] = [
     priority: 'urgent',
     status: 'delayed',
     dueAt: '2026-12-22T16:00:00+05:30',
-    delayReason: 'Machine Fault (M04)',
+    // delayReason: 'Machine Fault (M04)',
   },
   {
     id: 'WO-103',

@@ -46,3 +46,8 @@
 .apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-y-group {
   padding: 2px 0;
 }
+
+/* Work orders table: the design has no "1 to 4 of 4" text next to the page buttons */
+app-work-order .ag-paging-row-summary-panel {
+  display: none;
+}

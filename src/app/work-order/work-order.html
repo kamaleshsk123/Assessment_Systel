@@ -1,1 +1,77 @@
-<p>work-order works!</p>
+<div class="flex h-full min-h-[420px] flex-col gap-4 p-3 pt-5 pr-[30px] pb-7">
+  <!-- Filters -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap gap-4">
+      <div class="relative">
+        <select
+          aria-label="Status"
+          class="h-[37px] w-[134px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          (change)="selectStatus($event)"
+        >
+          <option value="all">All Status</option>
+          <option *ngFor="let option of statusOptions" [value]="option.id">
+            {{ option.label }}
+          </option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+
+      <div class="relative">
+        <select
+          aria-label="Priority"
+          class="h-[37px] w-[150px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          (change)="selectPriority($event)"
+        >
+          <option value="all">All Priorities</option>
+          <option *ngFor="let option of priorityOptions" [value]="option.id">
+            {{ option.label }}
+          </option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <p class="text-[15px] text-black" aria-live="polite">
+        Total Orders: <span class="font-semibold">{{ totalOrders() }}</span>
+      </p>
+      <div class="relative">
+        <mat-icon
+          class="pointer-events-none absolute top-2 left-2.5 size-5! text-[20px]! text-muted!"
+        >
+          search
+        </mat-icon>
+        <input
+          type="search"
+          placeholder="Search"
+          aria-label="Search work orders"
+          class="h-[37px] w-[292px] rounded-[5px] bg-surface pr-3 pl-9 text-sm text-black shadow-md placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary"
+          (input)="updateSearch($event)"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <ag-grid-angular
+    *ngIf="isBrowser()"
+    class="block min-h-0 w-full flex-1"
+    [theme]="gridTheme"
+    [rowData]="orders()"
+    [columnDefs]="columns"
+    [defaultColDef]="defaultColumn"
+    [getRowId]="getOrderId"
+    [localeText]="gridText"
+    [quickFilterText]="search()"
+    (modelUpdated)="updateTotal($event)"
+    [pagination]="true"
+    [paginationPageSize]="10"
+    [paginationPageSizeSelector]="[10, 20, 50]"
+    (click)="openOrder($event)"
+    (keydown.enter)="openOrder($any($event))"
+  />
+</div>

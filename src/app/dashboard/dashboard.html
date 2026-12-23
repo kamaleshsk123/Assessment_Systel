@@ -6,21 +6,20 @@
       role="group"
       aria-label="Plant"
     >
-      @for (option of plantOptions; track option.id) {
-        <button
-          type="button"
-          class="cursor-pointer px-2.5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current"
-          [class]="
-            plant() === option.id
-              ? 'bg-primary font-semibold text-surface'
-              : 'text-black hover:bg-primary/10'
-          "
-          [attr.aria-pressed]="plant() === option.id"
-          (click)="plant.set(option.id)"
-        >
-          {{ option.name }}
-        </button>
-      }
+      <button
+        *ngFor="let option of plantOptions"
+        type="button"
+        class="cursor-pointer px-2.5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current"
+        [class]="
+          plant() === option.id
+            ? 'bg-primary font-semibold text-surface'
+            : 'text-black hover:bg-primary/10'
+        "
+        [attr.aria-pressed]="plant() === option.id"
+        (click)="plant.set(option.id)"
+      >
+        {{ option.name }}
+      </button>
     </div>
 
     <div class="flex flex-wrap gap-4">
@@ -30,11 +29,13 @@
           class="h-[37px] w-[268px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
           (change)="selectShift($event)"
         >
-          @for (option of shiftOptions; track option.id) {
-            <option [value]="option.id" [selected]="option.id === shift()">
-              {{ option.label }}
-            </option>
-          }
+          <option
+            *ngFor="let option of shiftOptions"
+            [value]="option.id"
+            [selected]="option.id === shift()"
+          >
+            {{ option.label }}
+          </option>
         </select>
         <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
           keyboard_arrow_down
@@ -47,11 +48,13 @@
           class="h-[37px] w-[205px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
           (change)="selectDate($event)"
         >
-          @for (option of dateOptions; track option) {
-            <option [value]="option" [selected]="option === date()">
-              {{ option }}{{ option === today ? ' (Today)' : '' }}
-            </option>
-          }
+          <option
+            *ngFor="let option of dateOptions"
+            [value]="option"
+            [selected]="option === date()"
+          >
+            {{ option }}{{ option === today ? ' (Today)' : '' }}
+          </option>
         </select>
         <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
           keyboard_arrow_down
@@ -66,35 +69,32 @@
       <app-dashboard-card class="min-h-[257px]" heading="Active Alarms" link="/alerts">
         <p class="mt-1 text-xl leading-7 font-semibold text-black">{{ alarms().length }}</p>
         <ul class="mt-1.5 divide-y divide-body-bg text-xs">
-          @for (alarm of alarms(); track alarm.id) {
-            <li class="flex h-7 items-center text-black">
-              {{ alarm.label }}
-              <span class="ml-auto text-muted">{{ alarm.raised }}</span>
-              <span class="ml-2.5 size-[7px] rounded-full bg-fault"></span>
-            </li>
-          } @empty {
-            <li class="text-muted">No active alarms</li>
-          }
+          <li *ngFor="let alarm of alarms()" class="flex h-7 items-center text-black">
+            {{ alarm.label }}
+            <span class="ml-auto text-muted">{{ alarm.raised }}</span>
+            <span class="ml-2.5 size-[7px] rounded-full bg-fault"></span>
+          </li>
+          <li *ngIf="alarms().length === 0" class="text-muted">No active alarms</li>
         </ul>
       </app-dashboard-card>
 
       <app-dashboard-card class="min-h-[257px]" heading="Machine Availability" link="/work-orders">
         <div class="mt-2 mb-4 flex h-3 overflow-hidden rounded-xs" aria-hidden="true">
-          @for (item of machineCounts(); track item.status) {
-            <div [class]="statusStyles[item.status].color" [style.flex-grow]="item.count"></div>
-          }
+          <div
+            *ngFor="let item of machineCounts()"
+            [class]="statusStyles[item.status].color"
+            [style.flex-grow]="item.count"
+          ></div>
         </div>
         <ul class="divide-y divide-body-bg text-xs">
-          @for (item of machineCounts(); track item.status) {
-            <li class="flex h-[26px] items-center gap-2.5 text-black">
-              <span
-                class="size-[7px] rounded-[2px]"
-                [class]="statusStyles[item.status].color"
-              ></span>
-              {{ statusStyles[item.status].name }}
-              <span class="ml-auto text-muted">{{ item.count }}</span>
-            </li>
-          }
+          <li
+            *ngFor="let item of machineCounts()"
+            class="flex h-[26px] items-center gap-2.5 text-black"
+          >
+            <span class="size-[7px] rounded-[2px]" [class]="statusStyles[item.status].color"></span>
+            {{ statusStyles[item.status].name }}
+            <span class="ml-auto text-muted">{{ item.count }}</span>
+          </li>
         </ul>
       </app-dashboard-card>
 
@@ -103,8 +103,8 @@
         heading="Planned vs Actual Output"
         link="/work-orders"
       >
-        @if (output(); as result) {
-          @if (result.hasData) {
+        <ng-container *ngIf="output() as result">
+          <ng-container *ngIf="result.hasData; else noProduction">
             <div class="mt-7 mb-7 grid grid-cols-2 text-center text-xs text-muted">
               <div>
                 <p class="flex items-center justify-center gap-1 text-xl font-bold text-primary">
@@ -122,19 +122,18 @@
               </div>
             </div>
             <ul class="divide-y divide-body-bg text-xs">
-              @for (record of result.plants; track record.plant) {
-                <li class="flex h-7 items-center justify-between text-black">
-                  Plant {{ record.plant }}
-                  <span class="font-medium text-muted">
-                    {{ record.completed }} / {{ record.planned }}
-                  </span>
-                </li>
-              }
+              <li
+                *ngFor="let record of result.plants"
+                class="flex h-7 items-center justify-between text-black"
+              >
+                Plant {{ record.plant }}
+                <span class="font-medium text-muted">
+                  {{ record.completed }} / {{ record.planned }}
+                </span>
+              </li>
             </ul>
-          } @else {
-            <p class="m-auto text-xs text-muted">No production data for this shift yet</p>
-          }
-        }
+          </ng-container>
+        </ng-container>
       </app-dashboard-card>
     </div>
 
@@ -151,14 +150,13 @@
 
       <app-dashboard-card class="min-h-[163px]" heading="Quality Rejections" link="/work-orders">
         <span cardNote class="text-sm text-muted">{{ output().rejectedByPlant }}</span>
-        @if (output().hasData) {
-          <p class="m-auto flex items-center gap-1 text-xl font-bold text-fault">
-            <mat-icon class="size-[18px]! text-[18px]!">error</mat-icon>
-            {{ output().rejected }}
-          </p>
-        } @else {
-          <p class="m-auto text-xs text-muted">No production data for this shift yet</p>
-        }
+        <p
+          *ngIf="output().hasData; else noProduction"
+          class="m-auto flex items-center gap-1 text-xl font-bold text-fault"
+        >
+          <mat-icon class="size-[18px]! text-[18px]!">error</mat-icon>
+          {{ output().rejected }}
+        </p>
         <span cardFooterNote class="truncate text-muted">
           {{ output().hasData ? output().rejectionRate + '% Rejection Rate' : '' }}
         </span>
@@ -190,23 +188,27 @@
       </app-dashboard-card>
 
       <app-dashboard-card class="min-h-[402px]" [heading]="machineHeading()" link="/work-orders">
-        @if (isBrowser()) {
-          <ag-grid-angular
-            class="mt-3 mb-2 block w-full"
-            domLayout="autoHeight"
-            [theme]="gridTheme"
-            [rowData]="machines()"
-            [columnDefs]="machineColumns"
-            [defaultColDef]="defaultColumn"
-            [getRowId]="getMachineId"
-            [rowClassRules]="machineRowClasses"
-            (cellClicked)="openMachineMenu($event)"
-            (cellKeyDown)="openMachineMenu($event)"
-          />
-        }
+        <ag-grid-angular
+          *ngIf="isBrowser()"
+          class="mt-3 mb-2 block w-full"
+          domLayout="autoHeight"
+          [theme]="gridTheme"
+          [rowData]="machines()"
+          [columnDefs]="machineColumns"
+          [defaultColDef]="defaultColumn"
+          [getRowId]="getMachineId"
+          [rowClassRules]="machineRowClasses"
+          (cellClicked)="openMachineMenu($event)"
+          (cellKeyDown)="openMachineMenu($event)"
+        />
       </app-dashboard-card>
     </div>
   </div>
+
+  <!-- Shown when the selected shift has no production data -->
+  <ng-template #noProduction>
+    <p class="m-auto text-xs text-muted">No data found</p>
+  </ng-template>
 
   <!-- Dropdown for Machine Status Action -->
   <span #menuAnchor class="fixed" [matMenuTriggerFor]="machineMenu"></span>

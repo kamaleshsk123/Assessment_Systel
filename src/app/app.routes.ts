@@ -1,15 +1,23 @@
 import { Routes } from '@angular/router';
 import { Alerts } from './alerts/alerts';
-import { WorkOrder } from './work-order/work-order';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
     title: 'Dashboard',
-    data: { icon: 'dashboard' },
     loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
   },
-  { path: 'work-orders', title: 'Work Orders', data: { icon: 'list_alt' }, component: WorkOrder },
-  { path: 'alerts', title: 'Alerts', data: { icon: 'notifications' }, component: Alerts },
+  {
+    path: 'work-orders',
+    title: 'Work Orders',
+    loadComponent: () => import('./work-order/work-order').then((m) => m.WorkOrder),
+  },
+  {
+    path: 'work-orders/:id',
+    title: 'Work Orders',
+    loadComponent: () =>
+      import('./single-work-order/single-work-order').then((m) => m.SingleWorkOrder),
+  },
+  { path: 'alerts', title: 'Alerts', component: Alerts },
 ];

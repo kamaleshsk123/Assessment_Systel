@@ -11,29 +11,43 @@
   <!-- Navigation -->
   <nav class="flex-1 overflow-y-auto px-[7px] pt-2.5" aria-label="Main navigation">
     <ul class="space-y-2">
-      @for (item of navItems; track item.path) {
-        <li>
-          <a
-            [routerLink]="item.path"
-            routerLinkActive="bg-primary"
-            #link="routerLinkActive"
-            ariaCurrentWhenActive="page"
-            [class.hover:bg-surface/10]="!link.isActive"
-            class="flex h-10 items-center gap-2 rounded-[5px] px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-surface"
-          >
-            <mat-icon class="size-[18px]! shrink-0 text-[18px]!">{{ item.icon }}</mat-icon>
-            <span>{{ item.label }}</span>
+      <li>
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="bg-primary"
+          class="flex h-10 items-center gap-2 rounded-[5px] px-3 text-sm hover:bg-primary"
+        >
+          <mat-icon class="size-[18px]! text-[18px]!">dashboard</mat-icon>
+          Dashboard
+        </a>
+      </li>
 
-            @if (item.path === '/alerts' && alertCount > 0) {
-              <span
-                class="ml-auto flex h-[26px] min-w-[30px] items-center justify-center rounded-full bg-fault px-2 font-semibold"
-              >
-                {{ alertCount }}
-              </span>
-            }
-          </a>
-        </li>
-      }
+      <li>
+        <a
+          routerLink="/work-orders"
+          routerLinkActive="bg-primary"
+          class="flex h-10 items-center gap-2 rounded-[5px] px-3 text-sm hover:bg-primary"
+        >
+          <mat-icon class="size-[18px]! text-[18px]!">list_alt</mat-icon>
+          Work Orders
+        </a>
+      </li>
+
+      <li>
+        <a
+          routerLink="/alerts"
+          routerLinkActive="bg-primary"
+          class="flex h-10 items-center gap-2 rounded-[5px] px-3 text-sm hover:bg-primary"
+        >
+          <mat-icon class="size-[18px]! text-[18px]!">notifications</mat-icon>
+          Alerts
+          <span
+            class="ml-auto flex h-[26px] w-[30px] items-center justify-center rounded-full bg-fault font-semibold"
+          >
+            {{ alerts.length }}
+          </span>
+        </a>
+      </li>
     </ul>
   </nav>
 </aside>

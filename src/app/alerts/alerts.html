@@ -1,1 +1,110 @@
-<p>alerts works!</p>
+<div class="p-3 pt-5 pr-[30px] pb-7 text-[15px] text-black">
+  <!-- Total and filters -->
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <p>Total Active Alerts: {{ alerts.length }}</p>
+
+    <div class="flex flex-wrap gap-4">
+      <div class="relative">
+        <select
+          aria-label="Severity"
+          class="h-[37px] w-[145px] appearance-none rounded-[5px] border-2 border-primary bg-surface pl-2.5 text-sm text-primary"
+        >
+          <option>All Severity</option>
+          <option>Critical</option>
+          <option>Warning</option>
+          <option>Info</option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+
+      <div class="relative">
+        <select
+          aria-label="Status"
+          class="h-[37px] w-[134px] appearance-none rounded-[5px] border-2 border-primary bg-surface pl-2.5 text-sm text-primary"
+        >
+          <option>All Status</option>
+          <option>Active</option>
+          <option>Acknowledged</option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+
+      <div class="relative">
+        <select
+          aria-label="Plant"
+          class="h-[37px] w-[132px] appearance-none rounded-[5px] border-2 border-primary bg-surface pl-2.5 text-sm text-primary"
+        >
+          <option>All Plants</option>
+          <option>Plant A</option>
+          <option>Plant B</option>
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto border border-border bg-surface">
+    <!-- Table -->
+    <div class="min-h-[670px] min-w-[1000px]">
+      <table class="w-full text-left">
+        <thead class="bg-body-bg">
+          <tr class="h-[57px] border-b-2 border-border">
+            <th class="w-[135px] pl-6 font-semibold">Order</th>
+            <th class="w-[92px] font-semibold">Machine</th>
+            <th class="w-[264px] font-semibold">Name</th>
+            <th class="w-[125px] font-semibold">Severity</th>
+            <th class="w-[212px] font-semibold">Time</th>
+            <th class="font-semibold">Plant / Machine</th>
+            <th class="w-[80px]"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let alert of alerts"
+            class="group h-[57px] border-b-2 border-border hover:bg-primary/15 hover:outline hover:-outline-offset-1 hover:outline-primary"
+          >
+            <td class="pl-6 font-semibold text-primary">{{ alert.workOrder }}</td>
+            <td>{{ alert.machine }}</td>
+            <td class="text-sm">{{ alert.title }}</td>
+            <td>
+              <span
+                class="inline-flex h-[25px] w-[75px] items-center justify-center rounded-full text-xs font-medium"
+                [class]="
+                  alert.severity === 'critical' ? 'bg-fault/10 text-fault' : 'bg-idle/10 text-idle'
+                "
+              >
+                {{ alert.severity | titlecase }}
+              </span>
+            </td>
+            <td>{{ alert.raisedAt | date: 'yyyy-MM-dd hh:mm a' : '+0530' }}</td>
+            <td>Plant {{ alert.plant }} ({{ alert.machine }})</td>
+            <td>
+              <!-- Icons show when the mouse is on the row -->
+              <div class="invisible flex gap-3 text-primary group-hover:visible">
+                <mat-icon class="size-[18px]! text-[18px]!">done_all</mat-icon>
+                <mat-icon class="size-[18px]! text-[18px]!">visibility</mat-icon>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pages -->
+    <div class="flex h-[57px] items-center justify-end gap-3 border-t-2 border-border px-3">
+      <p>Records per page: <b class="font-semibold">10</b></p>
+      <mat-icon class="mr-4">keyboard_arrow_down</mat-icon>
+      <mat-icon class="text-inverse!">first_page</mat-icon>
+      <mat-icon class="text-inverse!">chevron_left</mat-icon>
+      <p>Page <b class="font-semibold">1</b> of <b class="font-semibold">1</b></p>
+      <mat-icon class="text-inverse!">chevron_right</mat-icon>
+      <mat-icon class="text-inverse!">last_page</mat-icon>
+    </div>
+  </div>
+</div>
