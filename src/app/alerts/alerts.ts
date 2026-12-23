@@ -46,6 +46,7 @@ export class Alerts {
     {
       field: 'severity',
       headerName: 'Severity',
+      minWidth: 120,
       cellRenderer: (row: any) => `<span class="tag ${row.value}">${row.value}</span>`,
     },
     {
