@@ -22,3 +22,27 @@
   --color-border: #e2e8f0;
   --color-inverse: #aaaaaa;
 }
+
+/* Chart tooltip*/
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {
+  margin-bottom: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #dddddd;
+  background: #eceff1;
+  color: #333333;
+  font-weight: 400;
+}
+
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-series-group {
+  padding: 0 10px 4px;
+}
+
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-y-group {
+  padding: 2px 0;
+}

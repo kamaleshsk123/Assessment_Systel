@@ -21,6 +21,13 @@ export interface ProductionRecord {
   rejected: number;
 }
 
+export interface DailyOutput {
+  date: string;
+  planned: number;
+  actual: number; // includes rejected units
+  rejected: number;
+}
+
 export interface Machine {
   id: string;
   name: string;
@@ -131,6 +138,19 @@ export const PRODUCTION: ProductionRecord[] = [
   { date: '2026-12-22', shift: 'A', plant: 'B', planned: 300, completed: 266, rejected: 8 },
   { date: '2026-12-22', shift: 'B', plant: 'A', planned: 500, completed: 380, rejected: 12 },
   { date: '2026-12-22', shift: 'B', plant: 'B', planned: 300, completed: 240, rejected: 5 },
+];
+
+// Daily chart values, read from the bars in the dashboard design (nearest 10 units).
+// They cover all plants together and are not calculated from PRODUCTION.
+export const DAILY_OUTPUT: DailyOutput[] = [
+  { date: '2026-12-15', planned: 850, actual: 770, rejected: 30 },
+  { date: '2026-12-16', planned: 850, actual: 830, rejected: 30 },
+  { date: '2026-12-17', planned: 850, actual: 670, rejected: 40 },
+  { date: '2026-12-18', planned: 850, actual: 670, rejected: 30 },
+  { date: '2026-12-19', planned: 850, actual: 480, rejected: 40 },
+  { date: '2026-12-20', planned: 850, actual: 620, rejected: 20 },
+  { date: '2026-12-21', planned: 850, actual: 670, rejected: 20 },
+  { date: '2026-12-22', planned: 850, actual: 640, rejected: 40 },
 ];
 
 export const MACHINES: Machine[] = [

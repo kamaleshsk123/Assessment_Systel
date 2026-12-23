@@ -1,1 +1,227 @@
-<p>dashboard works!</p>
+<div class="p-3 pt-5 pr-[30px] pb-8">
+  <!-- Filters -->
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <div
+      class="flex h-[37px] divide-x-2 divide-primary overflow-hidden rounded-[5px] border-2 border-primary bg-surface"
+      role="group"
+      aria-label="Plant"
+    >
+      @for (option of plantOptions; track option.id) {
+        <button
+          type="button"
+          class="cursor-pointer px-2.5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current"
+          [class]="
+            plant() === option.id
+              ? 'bg-primary font-semibold text-surface'
+              : 'text-black hover:bg-primary/10'
+          "
+          [attr.aria-pressed]="plant() === option.id"
+          (click)="plant.set(option.id)"
+        >
+          {{ option.name }}
+        </button>
+      }
+    </div>
+
+    <div class="flex flex-wrap gap-4">
+      <div class="relative">
+        <select
+          aria-label="Shift"
+          class="h-[37px] w-[268px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          (change)="selectShift($event)"
+        >
+          @for (option of shiftOptions; track option.id) {
+            <option [value]="option.id" [selected]="option.id === shift()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+
+      <div class="relative">
+        <select
+          aria-label="Date"
+          class="h-[37px] w-[205px] cursor-pointer appearance-none rounded-[5px] border-2 border-primary bg-surface pr-9 pl-2.5 text-sm text-primary"
+          (change)="selectDate($event)"
+        >
+          @for (option of dateOptions; track option) {
+            <option [value]="option" [selected]="option === date()">
+              {{ option }}{{ option === today ? ' (Today)' : '' }}
+            </option>
+          }
+        </select>
+        <mat-icon class="pointer-events-none absolute top-1.5 right-2.5 text-muted!">
+          keyboard_arrow_down
+        </mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid gap-5">
+    <!-- Row 1 -->
+    <div class="grid gap-x-10 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
+      <app-dashboard-card class="min-h-[257px]" heading="Active Alarms" link="/alerts">
+        <p class="mt-1 text-xl leading-7 font-semibold text-black">{{ alarms().length }}</p>
+        <ul class="mt-1.5 divide-y divide-body-bg text-xs">
+          @for (alarm of alarms(); track alarm.id) {
+            <li class="flex h-7 items-center text-black">
+              {{ alarm.label }}
+              <span class="ml-auto text-muted">{{ alarm.raised }}</span>
+              <span class="ml-2.5 size-[7px] rounded-full bg-fault"></span>
+            </li>
+          } @empty {
+            <li class="text-muted">No active alarms</li>
+          }
+        </ul>
+      </app-dashboard-card>
+
+      <app-dashboard-card class="min-h-[257px]" heading="Machine Availability" link="/work-orders">
+        <div class="mt-2 mb-4 flex h-3 overflow-hidden rounded-xs" aria-hidden="true">
+          @for (item of machineCounts(); track item.status) {
+            <div [class]="statusStyles[item.status].color" [style.flex-grow]="item.count"></div>
+          }
+        </div>
+        <ul class="divide-y divide-body-bg text-xs">
+          @for (item of machineCounts(); track item.status) {
+            <li class="flex h-[26px] items-center gap-2.5 text-black">
+              <span
+                class="size-[7px] rounded-[2px]"
+                [class]="statusStyles[item.status].color"
+              ></span>
+              {{ statusStyles[item.status].name }}
+              <span class="ml-auto text-muted">{{ item.count }}</span>
+            </li>
+          }
+        </ul>
+      </app-dashboard-card>
+
+      <app-dashboard-card
+        class="min-h-[257px]"
+        heading="Planned vs Actual Output"
+        link="/work-orders"
+      >
+        @if (output(); as result) {
+          @if (result.hasData) {
+            <div class="mt-7 mb-7 grid grid-cols-2 text-center text-xs text-muted">
+              <div>
+                <p class="flex items-center justify-center gap-1 text-xl font-bold text-primary">
+                  <mat-icon class="size-[18px]! text-[18px]!">target</mat-icon>
+                  {{ result.actual }}
+                </p>
+                <p class="mt-1">Actual Units ({{ result.actualPercent }}%)</p>
+              </div>
+              <div>
+                <p class="flex items-center justify-center gap-1 text-xl font-bold text-amber">
+                  <mat-icon class="size-[18px]! text-[18px]!">track_changes</mat-icon>
+                  {{ result.planned }}
+                </p>
+                <p class="mt-1">Planned Target</p>
+              </div>
+            </div>
+            <ul class="divide-y divide-body-bg text-xs">
+              @for (record of result.plants; track record.plant) {
+                <li class="flex h-7 items-center justify-between text-black">
+                  Plant {{ record.plant }}
+                  <span class="font-medium text-muted">
+                    {{ record.completed }} / {{ record.planned }}
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="m-auto text-xs text-muted">No production data for this shift yet</p>
+          }
+        }
+      </app-dashboard-card>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="grid gap-x-10 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
+      <app-dashboard-card class="min-h-[163px]" heading="Active Work Orders" link="/work-orders">
+        <span cardNote class="text-sm text-running">{{ workOrders().complete }} Complete</span>
+        <p class="m-auto flex items-center gap-1 text-xl font-bold text-primary">
+          <mat-icon class="size-[18px]! text-[18px]!">assignment</mat-icon>
+          {{ workOrders().active }}
+        </p>
+        <span cardFooterNote class="truncate text-muted">{{ workOrders().activeIds }}</span>
+      </app-dashboard-card>
+
+      <app-dashboard-card class="min-h-[163px]" heading="Quality Rejections" link="/work-orders">
+        <span cardNote class="text-sm text-muted">{{ output().rejectedByPlant }}</span>
+        @if (output().hasData) {
+          <p class="m-auto flex items-center gap-1 text-xl font-bold text-fault">
+            <mat-icon class="size-[18px]! text-[18px]!">error</mat-icon>
+            {{ output().rejected }}
+          </p>
+        } @else {
+          <p class="m-auto text-xs text-muted">No production data for this shift yet</p>
+        }
+        <span cardFooterNote class="truncate text-muted">
+          {{ output().hasData ? output().rejectionRate + '% Rejection Rate' : '' }}
+        </span>
+      </app-dashboard-card>
+
+      <app-dashboard-card
+        class="min-h-[163px]"
+        heading="Overdue / Delayed Orders"
+        link="/work-orders"
+      >
+        <span cardNote class="text-sm text-fault">{{ overdue().faults }}</span>
+        <p class="m-auto flex items-center gap-1 text-xl font-bold text-amber">
+          <mat-icon class="size-[18px]! text-[18px]!">schedule</mat-icon>
+          {{ overdue().count }}
+        </p>
+        <span cardFooterNote class="truncate text-muted">{{ overdue().details }}</span>
+      </app-dashboard-card>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="grid gap-x-10 gap-y-5 xl:grid-cols-[1.54fr_1fr]">
+      <app-dashboard-card
+        class="min-h-[402px]"
+        heading="Daily Planned vs Actual Output"
+        link="/work-orders"
+      >
+        <p class="text-xs text-muted">Units per day, last 7 days · All plants, all shifts</p>
+        <div #chart class="min-h-[300px]"></div>
+      </app-dashboard-card>
+
+      <app-dashboard-card class="min-h-[402px]" [heading]="machineHeading()" link="/work-orders">
+        @if (isBrowser()) {
+          <ag-grid-angular
+            class="mt-3 mb-2 block w-full"
+            domLayout="autoHeight"
+            [theme]="gridTheme"
+            [rowData]="machines()"
+            [columnDefs]="machineColumns"
+            [defaultColDef]="defaultColumn"
+            [getRowId]="getMachineId"
+            [rowClassRules]="machineRowClasses"
+            (cellClicked)="openMachineMenu($event)"
+            (cellKeyDown)="openMachineMenu($event)"
+          />
+        }
+      </app-dashboard-card>
+    </div>
+  </div>
+
+  <!-- Dropdown for Machine Status Action -->
+  <span #menuAnchor class="fixed" [matMenuTriggerFor]="machineMenu"></span>
+  <mat-menu #machineMenu="matMenu" class="bg-surface! border-body-bg! w-[160px]">
+    <a
+      mat-menu-item
+      routerLink="/work-orders"
+      class="hover:bg-primary/20! focus:bg-primary! focus:text-white!"
+      >View Work Orders</a
+    >
+    <a
+      mat-menu-item
+      routerLink="/alerts"
+      class="hover:bg-primary/20! focus:bg-primary! focus:text-white!"
+      >View Alerts</a
+    >
+  </mat-menu>
+</div>

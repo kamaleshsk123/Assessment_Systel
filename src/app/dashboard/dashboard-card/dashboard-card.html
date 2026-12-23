@@ -1,0 +1,20 @@
+<div class="flex items-center justify-between gap-2">
+  <h2 class="text-sm font-semibold text-black">{{ heading() }}</h2>
+  <ng-content select="[cardNote]" />
+</div>
+
+<div class="flex flex-1 flex-col">
+  <ng-content />
+</div>
+
+<div class="flex h-9 items-center justify-between gap-2 border-t border-body-bg text-xs">
+  <a
+    [routerLink]="link()"
+    [attr.aria-label]="'View details: ' + heading()"
+    class="flex shrink-0 items-center gap-2 font-semibold text-primary hover:underline"
+  >
+    View Details
+    <mat-icon class="size-[18px]! text-[18px]!">arrow_forward</mat-icon>
+  </a>
+  <ng-content select="[cardFooterNote]" />
+</div>
