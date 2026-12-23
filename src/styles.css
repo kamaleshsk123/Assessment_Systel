@@ -180,6 +180,20 @@ app-alerts .ag-row-hover::after {
   font-size: 18px;
 }
 
+.row-icons button {
+  cursor: pointer;
+}
+
+/* The tick turns green when the alert is acknowledged */
+.row-icons.acknowledged {
+  visibility: visible;
+}
+
+.row-icons.acknowledged button:first-child {
+  color: var(--color-running);
+  cursor: default;
+}
+
 .ag-row-hover .row-icons {
   visibility: visible;
 }

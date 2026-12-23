@@ -1,8 +1,10 @@
-import { formatDate } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
+import { formatDate, NgIf } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import { AllCommunityModule, ColDef, ModuleRegistry, themeQuartz } from 'ag-grid-community';
 import { ACTIVE_ALERTS } from '../../apis/dashboard.mock';
@@ -10,17 +12,21 @@ import { ACTIVE_ALERTS } from '../../apis/dashboard.mock';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 @Component({
-  imports: [AgGridAngular, FormsModule, MatIcon],
+  imports: [A11yModule, AgGridAngular, FormsModule, MatIcon, NgIf],
   selector: 'app-alerts',
   styleUrl: './alerts.css',
   templateUrl: './alerts.html',
 })
 export class Alerts {
   toast = inject(MatSnackBar);
+  router = inject(Router);
 
   // Table rows
   alerts = ACTIVE_ALERTS;
-  total = ACTIVE_ALERTS.length;
+  total = ACTIVE_ALERTS.filter((alert) => !alert.acknowledged).length;
+
+  // The alert in the confirmation box. When it is null, the box is closed
+  selectedAlert: any = null;
 
   // Filters
   severity = '';
@@ -58,11 +64,10 @@ export class Alerts {
     {
       headerName: '',
       sortable: false,
-      cellRenderer: () => `
-        <div class="row-icons">
-          <button class="cursor-pointer" aria-label="Acknowledge"><span class="material-symbols-outlined">done_all</span></button>
-
-          <a href="/work-orders/WO-102"><span class="material-symbols-outlined">visibility</span></a>
+      cellRenderer: (row: any) => `
+        <div class="row-icons ${row.data.acknowledged ? 'acknowledged' : ''}">
+          <button aria-label="Acknowledge"><span class="material-symbols-outlined">done_all</span></button>
+          <button aria-label="View work order"><span class="material-symbols-outlined">visibility</span></button>
         </div>`,
       getQuickFilterText: (row) => (row.data.acknowledged ? 'acknowledged' : 'active'),
     },
@@ -93,14 +98,29 @@ export class Alerts {
     paginationPanelHeight: 57,
   });
 
-  // Show the toast when the tick icon is clicked
-  showToast(cell: any) {
-    if (cell.event.target.innerText === 'done_all') {
-      this.toast.open('Alert acknowledged successfully', '', {
-        duration: 3000,
-        horizontalPosition: 'right',
-        verticalPosition: 'top',
-      });
+  // Runs when an icon in the table is clicked
+  clickIcon(cell: any) {
+    const icon = cell.event.target.innerText;
+
+    if (icon === 'done_all' && !cell.data.acknowledged) {
+      this.selectedAlert = cell.data; // open the confirmation box
     }
+    if (icon === 'visibility') {
+      this.router.navigate(['/work-orders', cell.data.workOrder]);
+    }
+  }
+
+  // Runs when "Yes, Acknowledge" is clicked
+  acknowledge() {
+    this.selectedAlert.acknowledged = true;
+    this.selectedAlert = null; // close the confirmation box
+    this.alerts = [...ACTIVE_ALERTS]; // refresh the table
+    this.total = this.total - 1;
+
+    this.toast.open('Alert acknowledged successfully', '', {
+      duration: 3000,
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+    });
   }
 }

@@ -67,7 +67,63 @@
     [pagination]="true"
     [paginationPageSize]="10"
     [paginationPageSizeSelector]="[10, 20, 50]"
-    (cellClicked)="showToast($event)"
-    (modelUpdated)="total = $event.api.getDisplayedRowCount()"
+    (cellClicked)="clickIcon($event)"
   />
+</div>
+
+<!-- Confirmation box: opens when the tick icon is clicked -->
+<div
+  *ngIf="selectedAlert"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+  (document:keydown.escape)="selectedAlert = null"
+>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ack-title"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
+    class="relative w-full max-w-[560px] rounded-md bg-surface px-5 py-10 text-center text-[15px] text-black shadow-xl"
+  >
+    <button
+      type="button"
+      aria-label="Close"
+      class="absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center"
+      (click)="selectedAlert = null"
+    >
+      <mat-icon class="size-5! text-[20px]!">close</mat-icon>
+    </button>
+
+    <mat-icon class="size-16! text-[64px]! text-primary!">notifications_active</mat-icon>
+
+    <h2 id="ack-title" class="mt-4 text-lg font-semibold">Acknowledge Alert</h2>
+
+    <p class="mt-5 font-semibold">Do you want to acknowledge this alert?</p>
+    <p class="mt-1">
+      {{ selectedAlert.title }} on machine <b class="font-semibold">{{ selectedAlert.machine }}</b>
+    </p>
+
+    <p class="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted">
+      <mat-icon class="size-4! shrink-0 text-[16px]!">info</mat-icon>
+      This alert will move from Active to Acknowledged.
+    </p>
+
+    <div class="mt-7 flex flex-wrap justify-center gap-2">
+      <button
+        type="button"
+        class="h-11 cursor-pointer rounded-[4px] border border-border px-4 text-sm font-medium hover:bg-body-bg"
+        (click)="selectedAlert = null"
+      >
+        No, Cancel
+      </button>
+      <button
+        type="button"
+        class="flex h-11 cursor-pointer items-center gap-2 rounded-[4px] bg-primary px-5 text-sm font-medium text-white hover:bg-primary/90"
+        (click)="acknowledge()"
+      >
+        <mat-icon class="size-[18px]! text-[18px]!">done_all</mat-icon>
+        Yes, Acknowledge
+      </button>
+    </div>
+  </div>
 </div>
