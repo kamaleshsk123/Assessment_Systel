@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { Alerts } from './alerts/alerts';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -19,5 +18,9 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./single-work-order/single-work-order').then((m) => m.SingleWorkOrder),
   },
-  { path: 'alerts', title: 'Alerts', component: Alerts },
+  {
+    path: 'alerts',
+    title: 'Alerts',
+    loadComponent: () => import('./alerts/alerts').then((m) => m.Alerts),
+  },
 ];

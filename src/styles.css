@@ -47,7 +47,122 @@
   padding: 2px 0;
 }
 
-/* Work orders table: the design has no "1 to 4 of 4" text next to the page buttons */
-app-work-order .ag-paging-row-summary-panel {
+/* Work orders and alerts tables: hide the "1 to 4 of 4" text next to the page buttons */
+app-work-order .ag-paging-row-summary-panel,
+app-alerts .ag-paging-row-summary-panel {
   display: none;
+}
+
+/* Work orders table: click a row to open it */
+app-work-order {
+  display: block;
+  height: 100%;
+}
+
+app-work-order .ag-row {
+  cursor: pointer;
+}
+
+/* Work orders table: progress bar */
+.progress {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  line-height: 18px;
+  color: var(--color-muted);
+}
+
+.progress progress {
+  width: 113px;
+  height: 5px;
+  border-radius: 5px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-border);
+  color: var(--color-running);
+}
+
+.progress progress::-webkit-progress-bar {
+  background: var(--color-border);
+}
+
+.progress progress::-webkit-progress-value {
+  background: currentColor;
+}
+
+.progress progress::-moz-progress-bar {
+  background: currentColor;
+}
+
+.progress progress.delayed {
+  color: var(--color-fault);
+}
+
+.progress progress.complete {
+  color: var(--color-primary);
+}
+
+/* Tags in the work orders and alerts tables */
+.tag {
+  display: inline-block;
+  width: 75px;
+  border-radius: 20px;
+  background: #f0f1f3;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 25px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.tag.urgent,
+.tag.critical,
+.tag.delayed {
+  background: #fcebeb;
+  color: var(--color-fault);
+}
+
+.tag.high {
+  background: #f3eee6;
+  color: var(--color-amber);
+}
+
+.tag.queued,
+.tag.warning {
+  background: #fef6e9;
+  color: var(--color-idle);
+}
+
+.tag.running {
+  background: #e9f6ef;
+  color: var(--color-running);
+}
+
+/* Alerts table: the blue border and the icons show when the mouse is on the row */
+app-alerts .ag-row-hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-primary);
+  pointer-events: none;
+}
+
+.row-icons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  color: var(--color-primary);
+  visibility: hidden;
+}
+
+.row-icons span {
+  font-size: 18px;
+}
+
+.ag-row-hover .row-icons {
+  visibility: visible;
 }

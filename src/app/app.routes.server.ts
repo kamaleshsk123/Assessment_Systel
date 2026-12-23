@@ -1,9 +1,17 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
-  // Work order ids are not known at build time, so this page renders in the browser
+  // These pages open in the browser only (ag-grid needs a browser)
+  {
+    path: 'work-orders',
+    renderMode: RenderMode.Client
+  },
   {
     path: 'work-orders/:id',
+    renderMode: RenderMode.Client
+  },
+  {
+    path: 'alerts',
     renderMode: RenderMode.Client
   },
   {
