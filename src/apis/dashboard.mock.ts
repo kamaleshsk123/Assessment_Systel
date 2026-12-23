@@ -1,6 +1,6 @@
 export type PlantId = 'A' | 'B';
 export type ShiftId = 'A' | 'B' | 'C';
-export type MachineStatus = 'running' | 'idle' | 'maintenance' | 'fault' | 'complete';
+export type MachineStatus = 'running' | 'idle' | 'maintenance' | 'fault';
 export type OrderStatus = 'running' | 'delayed' | 'queued' | 'complete';
 export type Priority = 'urgent' | 'high' | 'normal' | 'low';
 export type AlertSeverity = 'critical' | 'warning' | 'info';
@@ -142,7 +142,7 @@ export const MACHINES: Machine[] = [
   {
     id: 'M02',
     plant: 'A',
-    status: 'complete',
+    status: 'running',
     operator: 'M.Priya',
   },
   {

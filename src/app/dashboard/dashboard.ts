@@ -63,10 +63,9 @@ export class Dashboard implements AfterViewInit, OnDestroy {
   // Machine Availability card
   availability = [
     { status: 'running', name: 'Running Machines', color: 'bg-running', count: 0 },
-    { status: 'idle', name: 'Queued', color: 'bg-idle', count: 0 },
+    { status: 'idle', name: 'Idle / Standby', color: 'bg-idle', count: 0 },
     { status: 'maintenance', name: 'Maintenance', color: 'bg-maintenance', count: 0 },
-    { status: 'fault', name: 'Delayed', color: 'bg-fault', count: 0 },
-    { status: 'complete', name: 'Completed', color: 'bg-primary', count: 0 },
+    { status: 'fault', name: 'Faulted', color: 'bg-fault', count: 0 },
   ];
 
   constructor() {
@@ -106,10 +105,9 @@ export class Dashboard implements AfterViewInit, OnDestroy {
 
   tagNames: any = {
     running: 'Running',
-    idle: 'Queued',
+    idle: 'Idle',
     maintenance: 'Maint.',
-    fault: 'Delayed',
-    complete: 'Complete',
+    fault: 'Fault',
   };
 
   columns: ColDef[] = [
