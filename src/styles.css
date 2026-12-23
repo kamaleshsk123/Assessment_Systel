@@ -175,4 +175,34 @@ app-alerts .ag-row-hover::after {
   visibility: visible;
 }
 
-/* Dashboard: the Complete tag is blue */
+/* toast */
+body .mat-mdc-snack-bar-container {
+  margin: 69px 30px 0 0;
+}
+
+body .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface {
+  min-width: 0;
+  padding: 0 8px 0 14px;
+  border-left: 2px solid var(--color-primary);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+}
+
+body .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface::before {
+  content: 'check';
+  width: 22px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-family: 'Material Symbols Outlined';
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+}
+
+body .mat-mdc-snack-bar-container .mat-mdc-snack-bar-label {
+  color: #08c;
+  font-size: 14px;
+  font-weight: 500;
+}

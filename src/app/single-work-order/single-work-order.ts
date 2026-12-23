@@ -2,6 +2,7 @@ import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MACHINES, OrderStatus, Priority, WORK_ORDERS } from '../../apis/dashboard.mock';
 import {
@@ -22,6 +23,8 @@ interface Badge {
   templateUrl: './single-work-order.html',
 })
 export class SingleWorkOrder {
+  toast = inject(MatSnackBar);
+
   protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   protected readonly order = WORK_ORDERS.find((order) => order.id === this.id);
   protected readonly details = WORK_ORDER_DETAILS.find((details) => details.id === this.id);
@@ -58,6 +61,10 @@ export class SingleWorkOrder {
   });
 
   submit() {
-    console.log(this.form.value);
+    if (this.form.valid) {
+      this.toast.open('Reason Updated Successfully');
+    } else {
+      this.form.markAllAsTouched(); // shows "Reason is required"
+    }
   }
 }

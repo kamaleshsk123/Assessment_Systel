@@ -1,7 +1,8 @@
 import { formatDate } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AgGridAngular } from 'ag-grid-angular';
 import { AllCommunityModule, ColDef, ModuleRegistry, themeQuartz } from 'ag-grid-community';
 import { ACTIVE_ALERTS } from '../../apis/dashboard.mock';
@@ -15,6 +16,8 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   templateUrl: './alerts.html',
 })
 export class Alerts {
+  toast = inject(MatSnackBar);
+
   // Table rows
   alerts = ACTIVE_ALERTS;
   total = ACTIVE_ALERTS.length;
@@ -51,7 +54,7 @@ export class Alerts {
       sortable: false,
       cellRenderer: () => `
         <div class="row-icons">
-          <a><span class="material-symbols-outlined">done_all</span></a>
+          <button class="cursor-pointer" aria-label="Acknowledge"><span class="material-symbols-outlined">done_all</span></button>
 
           <a href="/work-orders/WO-102"><span class="material-symbols-outlined">visibility</span></a>
         </div>`,
@@ -83,4 +86,11 @@ export class Alerts {
     wrapperBorderRadius: 0,
     paginationPanelHeight: 57,
   });
+
+  // Show the toast when the tick icon is clicked
+  showToast(cell: any) {
+    if (cell.event.target.innerText === 'done_all') {
+      this.toast.open('Alert acknowledged successfully');
+    }
+  }
 }

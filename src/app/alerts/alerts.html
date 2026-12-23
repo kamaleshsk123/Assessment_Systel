@@ -64,6 +64,7 @@
     [pagination]="true"
     [paginationPageSize]="10"
     [paginationPageSizeSelector]="[10, 20, 50]"
+    (cellClicked)="showToast($event)"
     (modelUpdated)="total = $event.api.getDisplayedRowCount()"
   />
 </div>
