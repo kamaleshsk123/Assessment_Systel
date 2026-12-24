@@ -13,6 +13,14 @@ This is the UI for the MPM(Manufacturing Production Monitoring) System What i de
 
 Node version: 22.22.3.
 
+Step 1
+
+```bash
+npm install
+```
+
+Step 2
+
 ```bash
 ng serve
 ```
